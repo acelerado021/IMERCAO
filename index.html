@@ -346,7 +346,7 @@ td.n{text-align:right;white-space:nowrap}
 <section class="tela painel hide" id="v-painel">
   <div class="p-cab">
     <div><h1>Painel do Livro Imersão</h1><p id="p-status">Carregando…</p></div>
-    <button class="btn lin" id="sair" type="button">Sair</button>
+    <div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn lin" id="b-senha" type="button">Trocar senha</button><button class="btn lin" id="sair" type="button">Sair</button></div>
   </div>
   <div class="nums">
     <div class="num-c"><b id="n-esc">0</b><span>escritores cadastrados</span></div>
@@ -396,6 +396,7 @@ dialog::backdrop{background:rgba(3,38,51,.75);backdrop-filter:blur(3px)}
 .dlg h2{font-size:32px;color:var(--fundo);margin-bottom:12px}
 .dlg p,.dlg li{font-size:15px;line-height:1.65}
 .dlg .campo label{color:var(--fundo)}
+.dlg .aviso{color:#9b2c1d;background:#fbe9e5;border-color:#e8bcb4}
 .dlg .caixa{background:#fff;border-color:#cfdde2}
 .dlg-bts{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:10px;margin-top:18px}
 .termo-dlg h3{font-family:Montserrat,sans-serif;font-size:14px;font-weight:700;color:var(--fundo);margin:18px 0 6px}
@@ -487,6 +488,16 @@ dialog::backdrop{background:rgba(3,38,51,.75);backdrop-filter:blur(3px)}
   <div class="campo"><label for="e-ora">Oração final</label><div class="caixa"><textarea id="e-ora" class="curta"></textarea></div></div>
   <div class="campo"><label for="e-st">Status</label><div class="caixa"><select id="e-st"><option value="recebido">Recebido</option><option value="aprovado">Aprovado</option><option value="revisar">Revisar</option></select></div></div>
   <div class="dlg-bts"><button class="mb" type="button" data-fecha>Cancelar</button><button class="mb ap" type="button" id="salvar-ed">Salvar alterações</button></div>
+</form></dialog>
+
+<dialog id="dlg-senha"><form class="dlg" id="f-senha" novalidate>
+  <h2>Trocar senha</h2>
+  <p>A nova senha vale para a conta com que você entrou no painel.</p>
+  <div id="senha-aviso" class="aviso hide"></div>
+  <div class="campo"><label for="s-nova">Nova senha</label><div class="caixa"><input id="s-nova" type="password" autocomplete="new-password" minlength="8"></div></div>
+  <div class="campo"><label for="s-conf">Repita a nova senha</label><div class="caixa"><input id="s-conf" type="password" autocomplete="new-password"></div></div>
+  <p style="font-size:13px;color:#45606a;margin:0">Use pelo menos 8 caracteres.</p>
+  <div class="dlg-bts"><button class="mb" type="button" data-fecha>Cancelar</button><button class="mb ap" type="submit">Salvar nova senha</button></div>
 </form></dialog>
 
 <dialog id="dlg-conf"><div class="dlg">

@@ -74,6 +74,11 @@ const dados = {
     const { data: s } = await c.auth.getSession(); if (!s.session) return false;
     const { data, error } = await c.rpc("is_admin"); return !error && data === true;
   },
+  async trocaSenha(nova){
+    if (!USA_SB) throw new Error("No modo demonstração não é possível trocar a senha.");
+    const c = await carregaSB(); const { error } = await c.auth.updateUser({ password: nova });
+    if (error) throw new Error(/different|same/i.test(error.message) ? "A nova senha precisa ser diferente da atual." : /weak|short|at least/i.test(error.message) ? "Senha fraca. Use pelo menos 8 caracteres." : "Não foi possível trocar a senha. Tente de novo.");
+  },
   async sair(){
     if (!USA_SB){ try{ sessionStorage.removeItem("imersao_adm"); }catch(e){} return; }
     const c = await carregaSB(); await c.auth.signOut();
@@ -281,6 +286,17 @@ $("#f-login").addEventListener("submit", async ev => {
   const bt = ev.target.querySelector("[type=submit]"); bt.disabled = true;
   try{ await dados.login($("#l-email").value.trim(), $("#l-senha").value); $("#l-senha").value = ""; mostra("painel"); carregaPainel(); }
   catch(e){ a.textContent = e.message || "Não foi possível entrar."; a.classList.remove("hide"); }
+  finally{ bt.disabled = false; }
+});
+const dSenha = $("#dlg-senha");
+$("#b-senha").addEventListener("click", () => { $("#f-senha").reset(); $("#senha-aviso").classList.add("hide"); dSenha.showModal(); });
+$("#f-senha").addEventListener("submit", async ev => {
+  ev.preventDefault(); const av = $("#senha-aviso"), n = $("#s-nova").value, c = $("#s-conf").value;
+  const erro = n.length < 8 ? "Use pelo menos 8 caracteres." : n !== c ? "As duas senhas não são iguais." : "";
+  if (erro){ av.textContent = erro; av.classList.remove("hide"); return; }
+  const bt = ev.target.querySelector("[type=submit]"); bt.disabled = true;
+  try{ await dados.trocaSenha(n); dSenha.close(); toast("Senha alterada com sucesso."); }
+  catch(e){ av.textContent = e.message; av.classList.remove("hide"); }
   finally{ bt.disabled = false; }
 });
 $("#sair").addEventListener("click", async () => { await dados.sair(); location.hash = "#inicio"; });
