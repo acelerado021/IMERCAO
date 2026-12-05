@@ -261,7 +261,7 @@ function contador(id, campo, min, max){
   el.classList.toggle("ok", n >= min && n <= max); el.classList.toggle("acima", n > max);
   el.querySelector(".st").textContent = !n ? `meta: ${fmt(min)} a ${fmt(max)}` : n < min ? `faltam ~${fmt(min - n)} para a média` : n <= max ? "dentro da média ✓" : `${fmt(n - max)} acima da média`;
 }
-const conta = () => { contador("#cont-txt", "#d-txt", 2300, 2600); contador("#cont-ora", "#d-ora", 200, 250); };
+const conta = () => { contador("#cont-txt", "#d-txt", 2000, 2300); contador("#cont-ora", "#d-ora", 200, 250); };
 conta();
 let rT; $("#f-dev").addEventListener("input", () => { conta(); clearTimeout(rT); rT = setTimeout(() => { const o = {}; rasc.forEach(id => o[id] = $("#" + id).value); ls.set("imersao_rascunho", o); }, 600); });
 
