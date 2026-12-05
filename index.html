@@ -158,6 +158,9 @@ svg.i{width:20px;height:20px;flex:none;stroke:currentColor;fill:none;stroke-widt
 .caixa textarea.biblia{min-height:100px;font-style:italic}
 .caixa textarea.curta{min-height:110px}
 .caixa select{appearance:none;cursor:pointer;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23064352' stroke-width='2.4' stroke-linecap='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E") right center/20px no-repeat;padding-right:28px}
+select option{background:var(--mar);color:var(--perola);font-size:16px;padding:10px}
+select option:checked{background:var(--azul);color:#fff}
+select option:disabled,select option[value=""]{color:var(--espuma)}
 .caixa ::placeholder{color:#5f7c86}
 .campo.erro .caixa{border-color:var(--erro)}
 .msg-erro{color:var(--erro);font-size:13px;margin-top:5px;min-height:0}
