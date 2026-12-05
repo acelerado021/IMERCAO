@@ -204,17 +204,13 @@ select option:disabled,select option[value=""]{color:var(--espuma)}
     <div class="campo"><label for="c-nome">Nome completo<i>*</i></label>
       <div class="caixa"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></svg><input id="c-nome" autocomplete="name" placeholder="Digite seu nome completo" required></div><div class="msg-erro"></div></div>
     <div class="duas">
-      <div class="campo"><label for="c-rg">RG<i>*</i></label>
-        <div class="caixa"><svg class="i" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="8.5" cy="11" r="2"/><path d="M6 16c.6-1.5 4.4-1.5 5 0M14 10h4M14 13h4"/></svg><input id="c-rg" placeholder="Digite seu RG" maxlength="20" required></div><div class="msg-erro"></div></div>
       <div class="campo"><label for="c-cpf">CPF<i>*</i></label>
         <div class="caixa"><svg class="i" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="8.5" cy="11" r="2"/><path d="M6 16c.6-1.5 4.4-1.5 5 0M14 10h4M14 13h4"/></svg><input id="c-cpf" inputmode="numeric" placeholder="000.000.000-00" maxlength="14" required></div><div class="msg-erro"></div></div>
-    </div>
-    <div class="duas">
       <div class="campo"><label for="c-nasc">Data de nascimento<i>*</i></label>
         <div class="caixa"><svg class="i" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4M8 14h.01M12 14h.01M16 14h.01M8 17.5h.01M12 17.5h.01"/></svg><input id="c-nasc" inputmode="numeric" placeholder="dd/mm/aaaa" maxlength="10" required></div><div class="msg-erro"></div></div>
-      <div class="campo"><label for="c-email">E-mail<i>*</i></label>
-        <div class="caixa"><svg class="i" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg><input id="c-email" type="email" autocomplete="email" placeholder="Digite seu e-mail" required></div><div class="msg-erro"></div></div>
     </div>
+    <div class="campo"><label for="c-email">E-mail<i>*</i></label>
+        <div class="caixa"><svg class="i" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg><input id="c-email" type="email" autocomplete="email" placeholder="Digite seu e-mail" required></div><div class="msg-erro"></div></div>
     <div class="campo" style="max-width:340px"><label for="c-cep">CEP<i>*</i></label>
       <div class="caixa"><svg class="i" viewBox="0 0 24 24"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0114 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg><input id="c-cep" inputmode="numeric" autocomplete="postal-code" placeholder="00000-000" maxlength="9" required></div><div class="msg-erro"></div><div class="dica"><span id="cep-info">Digite o CEP e o endereço é preenchido automaticamente.</span></div></div>
     <div class="campo"><label for="c-rua">Logradouro<i>*</i></label>
@@ -371,7 +367,7 @@ td.n{text-align:right;white-space:nowrap}
 
   <div id="a-esc" class="hide">
     <div class="filtros"><input id="f-busca-esc" type="search" placeholder="Buscar escritor por nome, CPF ou e-mail"></div>
-    <div class="tab-wrap"><table class="stack"><thead><tr><th>Nome</th><th>CPF</th><th>RG</th><th>Nascimento</th><th>E-mail</th><th>Endereço</th><th>CEP</th><th>Devocionais</th><th>Cadastro</th><th></th></tr></thead><tbody id="lista-esc"></tbody></table></div>
+    <div class="tab-wrap"><table class="stack"><thead><tr><th>Nome</th><th>CPF</th><th>Nascimento</th><th>E-mail</th><th>Endereço</th><th>CEP</th><th>Devocionais</th><th>Cadastro</th><th></th></tr></thead><tbody id="lista-esc"></tbody></table></div>
   </div>
 
   <div id="a-exp" class="hide">
@@ -379,7 +375,7 @@ td.n{text-align:right;white-space:nowrap}
       <div class="carta"><h2>Baixar o livro</h2><p>Gera um arquivo do Word com os devocionais na ordem definida, cada um com título, referência, texto, oração e autor, pronto para a diagramação.</p>
         <label class="termo" style="margin-bottom:14px"><input type="checkbox" id="so-apr" checked> Somente devocionais aprovados</label>
         <button class="btn areia" id="b-livro" type="button">Baixar livro (.doc)</button></div>
-      <div class="carta"><h2>Lista de escritores</h2><p>Planilha com todos os dados de cadastro dos escritores (nome, RG, CPF, nascimento, e-mail, endereço e CEP).</p>
+      <div class="carta"><h2>Lista de escritores</h2><p>Planilha com todos os dados de cadastro dos escritores (nome, CPF, nascimento, e-mail, endereço e CEP).</p>
         <button class="btn vidro" id="b-csv" type="button" style="margin-top:44px">Baixar planilha (.csv)</button></div>
     </div>
     <p id="exp-msg" style="color:var(--espuma);font-size:14px;text-align:center;margin-top:14px"></p>

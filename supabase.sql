@@ -3,7 +3,7 @@
 create table if not exists public.escritores (
   id uuid primary key default gen_random_uuid(),
   nome text not null,
-  rg text not null,
+  rg text,
   cpf text not null unique,
   nascimento date not null,
   email text not null,

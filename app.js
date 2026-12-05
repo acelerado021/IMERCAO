@@ -12,7 +12,20 @@ const ls = {
   set(k, v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} },
   del(k){ try{ localStorage.removeItem(k); }catch(e){} }
 };
-const uid = () => (crypto.randomUUID ? crypto.randomUUID() : Date.now().toString(36) + Math.random().toString(36).slice(2));
+const uid = () => {
+  try{ if (window.crypto && crypto.randomUUID) return crypto.randomUUID(); }catch(e){}
+  const b = new Uint8Array(16);
+  try{ crypto.getRandomValues(b); }catch(e){ for (let i = 0; i < 16; i++) b[i] = Math.floor(Math.random() * 256); }
+  b[6] = (b[6] & 15) | 64; b[8] = (b[8] & 63) | 128;
+  const h = [...b].map(x => x.toString(16).padStart(2, "0")).join("");
+  return `${h.slice(0, 8)}-${h.slice(8, 12)}-${h.slice(12, 16)}-${h.slice(16, 20)}-${h.slice(20)}`;
+};
+function msgErro(e, acao){
+  const cod = e && (e.code || e.status) ? " (código " + (e.code || e.status) + ")" : "";
+  try{ console.error(acao, e); }catch(x){}
+  if (e && /Failed to fetch|NetworkError|Load failed|network/i.test(e.message || "")) return "Sem conexão com o servidor. Verifique sua internet e tente de novo.";
+  return "Não foi possível " + acao + " agora. Tente de novo em instantes; se continuar, mande um print desta mensagem para a organização" + cod + ".";
+}
 let toastT;
 function toast(t){ const el = $("#toast"); el.textContent = t; el.classList.remove("hide"); clearTimeout(toastT); toastT = setTimeout(() => el.classList.add("hide"), 3600); }
 
@@ -199,7 +212,6 @@ $("#f-cad").addEventListener("submit", async ev => {
   const f = id => $("#" + id), v = id => f(id).value.trim();
   const regras = [
     ["c-nome", v("c-nome").split(/\s+/).length < 2 ? "Informe nome e sobrenome." : ""],
-    ["c-rg", so(v("c-rg")).length < 5 ? "Informe um RG válido." : ""],
     ["c-cpf", !cpfOk(v("c-cpf")) ? "CPF inválido. Confira os números." : ""],
     ["c-nasc", !dataISO(v("c-nasc")) ? "Informe a data no formato dd/mm/aaaa." : ""],
     ["c-email", !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v("c-email")) ? "Informe um e-mail válido." : ""],
@@ -216,7 +228,7 @@ $("#f-cad").addEventListener("submit", async ev => {
   const bt = ev.target.querySelector("[type=submit]"); bt.disabled = true; $("#cad-aviso").classList.add("hide");
   try{
     const id = await dados.addEscritor({
-      nome: v("c-nome").replace(/\s+/g, " "), rg: v("c-rg"), cpf: mask.cpf(v("c-cpf")), nascimento: dataISO(v("c-nasc")),
+      nome: v("c-nome").replace(/\s+/g, " "), rg: "", cpf: mask.cpf(v("c-cpf")), nascimento: dataISO(v("c-nasc")),
       email: v("c-email").toLowerCase(), endereco: `${v("c-rua")}, ${v("c-num")}${v("c-comp") ? " - " + v("c-comp") : ""}, ${v("c-bairro")}, ${v("c-cid")}/${v("c-uf").toUpperCase()}`, cep: mask.cep(v("c-cep")), termo_aceito: true
     });
     ls.set("imersao_meu", id);
@@ -224,7 +236,7 @@ $("#f-cad").addEventListener("submit", async ev => {
     ev.target.reset(); mostra("cad-ok"); history.replaceState(null, "", "#cadastro");
   }catch(e){
     const a = $("#cad-aviso"); a.classList.remove("hide");
-    a.textContent = e && e.dup ? "Este CPF já está cadastrado. Você já pode enviar seus devocionais." : "Não foi possível enviar o cadastro agora. Verifique sua internet e tente de novo.";
+    a.textContent = e && e.dup ? "Este CPF já está cadastrado. Você já pode enviar seus devocionais." : msgErro(e, "enviar o cadastro");
     a.scrollIntoView({ block: "center", behavior: "smooth" });
   }finally{ bt.disabled = false; }
 });
@@ -274,7 +286,7 @@ $("#f-dev").addEventListener("submit", async ev => {
     mostra("dev-ok");
   }catch(e){
     const a = $("#dev-aviso"); a.classList.remove("hide");
-    a.textContent = "Não foi possível enviar agora. Seu texto continua salvo aqui; verifique a internet e tente de novo.";
+    a.textContent = msgErro(e, "enviar o devocional") + " Seu texto continua salvo aqui.";
   }finally{ bt.disabled = false; }
 });
 $("#outro").addEventListener("click", e => { if (location.hash === "#devocional"){ e.preventDefault(); mostra("devocional"); } });
@@ -342,8 +354,8 @@ function renderEsc(){
   const q = $("#f-busca-esc").value.trim().toLowerCase();
   const l = BASE.esc.filter(e => !q || [e.nome, e.cpf, e.email].join(" ").toLowerCase().includes(q));
   const qt = id => BASE.dev.filter(d => d.escritor_id === id).length;
-  $("#lista-esc").innerHTML = !l.length ? `<tr><td colspan="10" style="text-align:center;padding:30px">${BASE.esc.length ? "Nenhum escritor encontrado." : "Nenhum escritor cadastrado ainda."}</td></tr>` :
-    l.map(e => `<tr><td><b>${esc(e.nome)}</b></td><td style="white-space:nowrap">${esc(e.cpf)}</td><td>${esc(e.rg)}</td><td>${esc(dataBR(e.nascimento))}</td><td>${esc(e.email)}</td><td>${esc(e.endereco)}</td><td style="white-space:nowrap">${esc(e.cep)}</td><td class="n">${qt(e.id)}</td><td>${esc(quando(e.created_at))}</td><td><button class="mb perigo" data-ac="delesc" data-id="${esc(e.id)}">Excluir</button></td></tr>`).join("");
+  $("#lista-esc").innerHTML = !l.length ? `<tr><td colspan="9" style="text-align:center;padding:30px">${BASE.esc.length ? "Nenhum escritor encontrado." : "Nenhum escritor cadastrado ainda."}</td></tr>` :
+    l.map(e => `<tr><td><b>${esc(e.nome)}</b></td><td style="white-space:nowrap">${esc(e.cpf)}</td><td>${esc(dataBR(e.nascimento))}</td><td>${esc(e.email)}</td><td>${esc(e.endereco)}</td><td style="white-space:nowrap">${esc(e.cep)}</td><td class="n">${qt(e.id)}</td><td>${esc(quando(e.created_at))}</td><td><button class="mb perigo" data-ac="delesc" data-id="${esc(e.id)}">Excluir</button></td></tr>`).join("");
 }
 ["#f-busca", "#f-esc", "#f-st"].forEach(s => $(s).addEventListener("input", renderDev));
 $("#f-busca-esc").addEventListener("input", renderEsc);
@@ -404,8 +416,8 @@ ${l.map((d, i) => `<br clear="all" style="page-break-before:always"><p class="di
 $("#b-csv").addEventListener("click", () => {
   if (!BASE.esc.length){ $("#exp-msg").textContent = "Ainda não há escritores cadastrados."; return; }
   const q = v => '"' + String(v ?? "").replace(/"/g, '""') + '"';
-  const linhas = [["Nome", "RG", "CPF", "Nascimento", "E-mail", "Endereço", "CEP", "Devocionais", "Cadastro"].map(q).join(";")]
-    .concat(BASE.esc.map(e => [e.nome, e.rg, e.cpf, dataBR(e.nascimento), e.email, e.endereco, e.cep, BASE.dev.filter(d => d.escritor_id === e.id).length, quando(e.created_at)].map(q).join(";")));
+  const linhas = [["Nome", "CPF", "Nascimento", "E-mail", "Endereço", "CEP", "Devocionais", "Cadastro"].map(q).join(";")]
+    .concat(BASE.esc.map(e => [e.nome, e.cpf, dataBR(e.nascimento), e.email, e.endereco, e.cep, BASE.dev.filter(d => d.escritor_id === e.id).length, quando(e.created_at)].map(q).join(";")));
   baixa("Livro-Imersao-escritores.csv", "﻿" + linhas.join("\r\n"), "text/csv;charset=utf-8");
 });
 
