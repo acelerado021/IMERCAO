@@ -236,7 +236,15 @@ async function carregaNomes(){
 }
 const rasc = ["d-tit", "d-ref", "d-txt", "d-ora"];
 const r0 = ls.get("imersao_rascunho", {}); rasc.forEach(id => { if (r0[id]) $("#" + id).value = r0[id]; });
-const conta = () => { const n = palavras($("#d-txt").value); $("#d-cont").textContent = n + (n === 1 ? " palavra" : " palavras"); };
+const fmt = n => n.toLocaleString("pt-BR");
+function contador(id, campo, min, max){
+  const n = $(campo).value.trim().length, el = $(id);
+  el.querySelector(".num-ct").textContent = fmt(n) + (n === 1 ? " caractere" : " caracteres");
+  el.querySelector(".barra i").style.width = Math.min(100, n / max * 100) + "%";
+  el.classList.toggle("ok", n >= min && n <= max); el.classList.toggle("acima", n > max);
+  el.querySelector(".st").textContent = !n ? `meta: ${fmt(min)} a ${fmt(max)}` : n < min ? `faltam ~${fmt(min - n)} para a média` : n <= max ? "dentro da média ✓" : `${fmt(n - max)} acima da média`;
+}
+const conta = () => { contador("#cont-txt", "#d-txt", 2300, 2600); contador("#cont-ora", "#d-ora", 200, 250); };
 conta();
 let rT; $("#f-dev").addEventListener("input", () => { conta(); clearTimeout(rT); rT = setTimeout(() => { const o = {}; rasc.forEach(id => o[id] = $("#" + id).value); ls.set("imersao_rascunho", o); }, 600); });
 
@@ -304,7 +312,7 @@ function renderDev(){
   $("#lista-dev").innerHTML = !l.length ? `<div class="vazio">${BASE.dev.length ? "Nenhum devocional encontrado com esses filtros." : "Nenhum devocional recebido ainda. Assim que os escritores enviarem, eles aparecem aqui."}</div>` :
     l.map(d => `<article class="dev">
       <div class="dev-top"><div><h3>${esc(d.titulo)}</h3>
-        <div class="ref">${esc(d.referencia)}</div><div class="meta">${esc(nomeDe(d.escritor_id))} · enviado em ${esc(quando(d.created_at))} · ${palavras(d.texto || "")} palavras${d.ordem ? " · ordem no livro: " + esc(d.ordem) : ""}</div></div>
+        <div class="ref">${esc(d.referencia)}</div><div class="meta">${esc(nomeDe(d.escritor_id))} · enviado em ${esc(quando(d.created_at))} · texto: ${fmt((d.texto || "").length)} caracteres · oração: ${fmt((d.oracao || "").length)}${d.ordem ? " · ordem no livro: " + esc(d.ordem) : ""}</div></div>
         <span class="etq ${esc(d.status)}">${esc(ST[d.status] || d.status)}</span></div>
       <details><summary>Ler devocional completo</summary><div class="corpo">${esc(d.texto)}</div><div class="oracao">${esc(d.oracao)}</div></details>
       <div class="bts">

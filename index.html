@@ -165,6 +165,15 @@ svg.i{width:20px;height:20px;flex:none;stroke:currentColor;fill:none;stroke-widt
 .duas{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 16px}
 .tres{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1.3fr) minmax(0,.5fr);gap:0 16px}
 @media(max-width:600px){.tres{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.tres .campo:first-child{grid-column:1/-1}}
+.meta-c{font-weight:500;font-size:13px;color:var(--ceu);margin-left:6px;white-space:nowrap}
+.contador{display:flex;align-items:center;gap:12px;margin-top:8px;font-size:13px;color:var(--espuma)}
+.contador .barra{flex:1;height:6px;border-radius:99px;background:rgba(211,231,237,.18);overflow:hidden;position:relative}
+.contador .barra i{position:absolute;inset:0 auto 0 0;width:0;background:var(--ceu);border-radius:99px;transition:width .2s,background .2s}
+.contador .num-ct{font-weight:700;color:var(--perola);white-space:nowrap;font-variant-numeric:tabular-nums}
+.contador .st{white-space:nowrap}
+.contador.ok .barra i{background:#7fd8a8}.contador.ok .st{color:#9fe0c4}
+.contador.acima .barra i{background:var(--areia)}.contador.acima .st{color:var(--areia)}
+@media(max-width:600px){.contador{flex-wrap:wrap}.contador .barra{flex-basis:100%}}
 .sep{border:0;border-top:1px solid rgba(211,231,237,.25);margin:8px 0 18px}
 .termo{display:flex;align-items:center;gap:12px;font-size:15px;color:var(--espuma);margin-bottom:22px}
 .termo input{width:24px;height:24px;accent-color:var(--areia);flex:none}
@@ -253,11 +262,11 @@ svg.i{width:20px;height:20px;flex:none;stroke:currentColor;fill:none;stroke-widt
       <div class="caixa"><svg class="i" viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16zM13.5 6.5l4 4"/></svg><input id="d-tit" placeholder="Digite o título do seu devocional" maxlength="120" required></div><div class="msg-erro"></div></div>
     <div class="campo"><label for="d-ref">Texto bíblico com referência<i>*</i></label>
       <div class="caixa"><svg class="i" viewBox="0 0 24 24"><path d="M2 5.5C4.8 4 8.6 4 12 6.2 15.4 4 19.2 4 22 5.5V19c-2.8-1.4-6.6-1.4-10 .8-3.4-2.2-7.2-2.2-10-.8z"/><path d="M12 6.2v13.6"/></svg><textarea id="d-ref" class="biblia" placeholder="Ex.: “O Senhor é meu pastor, nada me faltará”. (Salmo 23.1)" required></textarea></div><div class="msg-erro"></div></div>
-    <div class="campo"><label for="d-txt">Texto do devocional<i>*</i></label>
+    <div class="campo"><label for="d-txt">Texto do devocional<i>*</i> <small class="meta-c">de 2.300 a 2.600 caracteres (em média)</small></label>
       <div class="caixa"><svg class="i" viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6zM14 3v5h5M9 12h7M9 16h7"/></svg><textarea id="d-txt" placeholder="Digite ou cole aqui o texto do seu devocional..." required></textarea></div>
-      <div class="msg-erro"></div><div class="dica"><span>O texto pode ser colado direto do Word ou do celular.</span><span id="d-cont">0 palavras</span></div></div>
-    <div class="campo"><label for="d-ora">Oração final<i>*</i></label>
-      <div class="caixa"><svg class="i" viewBox="0 0 24 24"><path d="M12 3v8M9 21l3-10 3 10M7 12c-1.5 2-2.5 5-2 8M17 12c1.5 2 2.5 5 2 8M9 6l3-3 3 3"/></svg><textarea id="d-ora" class="curta" placeholder="Digite aqui a oração final..." required></textarea></div><div class="msg-erro"></div></div>
+      <div class="msg-erro"></div><div class="contador" id="cont-txt"><div class="barra"><i></i></div><span class="num-ct">0 caracteres</span><span class="st"></span></div><div class="dica"><span>O texto pode ser colado direto do Word ou do celular.</span></div></div>
+    <div class="campo"><label for="d-ora">Oração final<i>*</i> <small class="meta-c">de 200 a 250 caracteres (em média)</small></label>
+      <div class="caixa"><svg class="i" viewBox="0 0 24 24"><path d="M12 3v8M9 21l3-10 3 10M7 12c-1.5 2-2.5 5-2 8M17 12c1.5 2 2.5 5 2 8M9 6l3-3 3 3"/></svg><textarea id="d-ora" class="curta" placeholder="Digite aqui a oração final..." required></textarea></div><div class="msg-erro"></div><div class="contador" id="cont-ora"><div class="barra"><i></i></div><span class="num-ct">0 caracteres</span><span class="st"></span></div></div>
     <button class="btn areia enviar" type="submit"><svg class="i env" viewBox="0 0 24 24"><path d="M22 2L11 13M22 2l-7 20-4-9-9-4z"/></svg>Enviar devocional</button>
     <a class="voltar" href="#inicio">← Voltar ao início</a>
   </form>
