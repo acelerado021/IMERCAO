@@ -1,0 +1,472 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Livro Imersão</title>
+<meta name="description" content="Livro Imersão — um mergulho diário nas profundezas da Palavra de Deus. Cadastro de escritores e envio de devocionais.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: devocional, sereno, convidativo — um mergulho.
+   IDEA: descer da superfície iluminada para o fundo do mar; cada tela é uma "imersão".
+   PICTURE: a foto do mar da identidade, fixa no topo, dissolvendo no azul-abismo.
+   COLOUR/TYPE: paleta oficial (abismo → espuma, pérola, areia); Cormorant Garamond + Montserrat.
+   LAYOUT: uma coluna central calma, cartões de vidro sobre o mar. */
+:root{--abismo:#032633;--fundo:#064352;--mar:#086477;--azul:#398DAB;--ceu:#85C6E1;--espuma:#D3E7ED;--perola:#F8F5ED;--areia:#D9C5A0;--areia2:#c9b184;--erro:#ffb4a8;--ok:#9fe0c4;color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--abismo);color:var(--perola);font:16px/1.6 Montserrat,system-ui,sans-serif;overflow-x:clip;min-height:100vh}
+h1,h2,h3{font-family:"Cormorant Garamond",Georgia,serif;font-weight:600;line-height:1.08;margin:0;text-wrap:balance}
+a{color:var(--ceu)}
+button,input,select,textarea{font:inherit}
+:focus-visible{outline:3px solid var(--ceu);outline-offset:2px}
+.hide{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.mar{position:fixed;inset:0;z-index:-1;background:var(--abismo)}
+.mar::before{content:"";position:absolute;inset:0;background:url(img/mar.jpg) center top/cover no-repeat;-webkit-mask-image:linear-gradient(#000 55%,transparent);mask-image:linear-gradient(#000 55%,transparent)}
+body[data-v=painel] .mar::after,body[data-v=login] .mar::after{background:linear-gradient(180deg,rgba(3,38,51,.6),rgba(3,38,51,.92) 40%,var(--abismo))}
+body[data-v=painel] .topo a.adm,body[data-v=login] .topo a.adm{display:none}
+.mar::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(3,38,51,.05) 0%,rgba(3,38,51,.25) 30%,rgba(6,67,82,.75) 62%,var(--abismo) 100%)}
+.topo{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px max(4vw,16px);position:relative;z-index:2}
+.topo .mini{height:30px;opacity:0;transition:opacity .3s}
+.topo.com-logo .mini{opacity:1}
+.topo a.adm{font-size:13px;color:var(--espuma);text-decoration:none;padding:10px 14px;border-radius:999px;background:rgba(3,38,51,.35);border:1px solid rgba(211,231,237,.25);backdrop-filter:blur(6px)}
+.topo a.adm:hover{background:rgba(3,38,51,.6)}
+.demo{margin:0 auto 8px;max-width:760px;font-size:13px;text-align:center;color:var(--abismo);background:var(--areia);border-radius:10px;padding:8px 14px}
+main{padding:0 max(4vw,16px) 40px}
+.tela{max-width:760px;margin:0 auto;animation:emerge .6s ease both}
+@keyframes emerge{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+.logo{display:block;width:min(640px,100%);margin:clamp(8px,4vh,48px) auto 0;filter:drop-shadow(0 4px 24px rgba(3,38,51,.45))}
+.logo.pq{width:min(440px,88%);margin-top:0}
+.selo{width:64px;height:64px;border-radius:50%;border:2px solid var(--perola);display:grid;place-items:center;margin:26px auto 12px;background:rgba(3,38,51,.25)}
+.selo svg{width:30px;height:30px}
+.titulo{text-align:center;font-size:clamp(34px,6vw,52px);font-weight:500}
+.titulo b{font-weight:700}
+.sub{text-align:center;color:var(--espuma);max-width:560px;margin:10px auto 26px;font-size:16px}
+svg.i{width:20px;height:20px;flex:none;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.mar::before{transform:translateY(calc(var(--y,0) * -0.18px)) scale(1.08);transform-origin:top center;will-change:transform}
+.bolhas{position:absolute;inset:0;overflow:hidden;z-index:1}
+.bolhas i{position:absolute;bottom:-20px;width:var(--s);height:var(--s);left:var(--x);border-radius:50%;border:1px solid rgba(211,231,237,.5);background:radial-gradient(circle at 30% 30%,rgba(255,255,255,.55),rgba(133,198,225,.08) 60%);animation:sobe var(--d) linear infinite;animation-delay:var(--a);opacity:0}
+@keyframes sobe{0%{transform:translate(0,0);opacity:0}10%{opacity:.8}50%{transform:translate(14px,-50vh)}90%{opacity:.6}100%{transform:translate(-8px,-105vh);opacity:0}}
+.rv{opacity:0;transform:translateY(34px) scale(.985);transition:opacity .8s ease,transform .8s cubic-bezier(.2,.7,.2,1);transition-delay:var(--dl,0s)}
+.rv.vis{opacity:1;transform:none}
+.logo.hero{transform:translateY(calc(var(--y,0) * .25px)) scale(calc(1 - var(--y,0) * .00025));opacity:calc(1 - var(--y,0) * .0012)}
+@media (prefers-reduced-motion:reduce){.rv{opacity:1;transform:none}.bolhas{display:none}.mar::before,.logo.hero{transform:none;opacity:1}}
+</style>
+
+<div class="mar" aria-hidden="true"><div class="bolhas"><i style="--x:8%;--s:8px;--d:14s;--a:0s"></i><i style="--x:18%;--s:5px;--d:11s;--a:4s"></i><i style="--x:27%;--s:12px;--d:17s;--a:2s"></i><i style="--x:41%;--s:6px;--d:13s;--a:7s"></i><i style="--x:55%;--s:9px;--d:15s;--a:1s"></i><i style="--x:63%;--s:4px;--d:10s;--a:5s"></i><i style="--x:72%;--s:11px;--d:18s;--a:3s"></i><i style="--x:84%;--s:6px;--d:12s;--a:8s"></i><i style="--x:92%;--s:8px;--d:16s;--a:6s"></i><i style="--x:35%;--s:4px;--d:9s;--a:10s"></i></div></div>
+<header class="topo" id="topo">
+  <a href="#inicio" aria-label="Início"><img class="mini" src="img/logo-imersao.png" alt="Livro Imersão"></a>
+  <a class="adm" href="#painel">Painel do organizador</a>
+</header>
+<div id="demo" class="demo hide">Modo demonstração: os dados ficam salvos só neste navegador. Senha do painel: <b>imersao</b></div>
+
+<main>
+
+<!-- ============ INÍCIO ============ -->
+<style>
+.acoes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin:clamp(26px,5vh,48px) 0 30px}
+.btn{display:flex;align-items:center;justify-content:center;gap:12px;min-height:56px;padding:14px 24px;border-radius:16px;border:1px solid transparent;font-weight:700;font-size:17px;text-decoration:none;cursor:pointer;transition:transform .15s,box-shadow .15s,background .15s}
+.btn svg.i{width:26px;height:26px}
+.btn:hover{transform:translateY(-2px)}
+.btn.areia{background:linear-gradient(180deg,#e6d6b4,var(--areia) 55%,var(--areia2));color:var(--abismo);box-shadow:0 10px 30px rgba(217,197,160,.22)}
+.btn.vidro{background:rgba(8,100,119,.55);color:var(--perola);border-color:rgba(133,198,225,.45);backdrop-filter:blur(8px)}
+.btn.vidro:hover{background:rgba(8,100,119,.8)}
+.btn.grande{min-height:76px;font-size:17px;padding:14px 18px;text-align:left;line-height:1.25}
+.sucesso .acoes,.acoes.duas-b{grid-template-columns:repeat(2,minmax(0,1fr))}
+@media(max-width:860px){.acoes:not(.duas-b){grid-template-columns:1fr}}
+.btn.lin{background:transparent;color:var(--espuma);border-color:rgba(211,231,237,.35);font-weight:600;font-size:15px;min-height:46px}
+.btn[disabled]{opacity:.6;cursor:wait;transform:none}
+.carta{background:rgba(3,38,51,.55);border:1px solid rgba(133,198,225,.28);border-radius:22px;padding:clamp(22px,4vw,38px);backdrop-filter:blur(10px)}
+.carta h2{font-size:clamp(28px,4.4vw,38px);margin-bottom:14px;color:var(--perola)}
+.carta p{margin:0 0 14px;color:var(--espuma)}
+.assina{font-family:"Cormorant Garamond",serif;font-style:italic;font-size:24px;color:var(--areia);margin-top:6px}
+.prazo{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;margin-top:22px;padding:16px 18px;border-radius:14px;background:rgba(217,197,160,.12);border:1px solid rgba(217,197,160,.4)}
+.prazo b{color:var(--areia)}
+.prazo .num{font-family:"Cormorant Garamond",serif;font-size:34px;line-height:1;color:var(--areia);font-weight:700;white-space:nowrap}
+.rodape{text-align:center;padding:40px 0 10px;color:var(--ceu);font-size:13px}
+.rodape img{height:40px;display:block;margin:0 auto 10px;opacity:.9}
+@media(max-width:600px){.acoes{grid-template-columns:1fr}}
+</style>
+<section class="tela" id="v-inicio">
+  <img class="logo hero" src="img/logo-imersao.png" alt="Livro Imersão — um mergulho diário nas profundezas da Palavra de Deus">
+  <div class="acoes">
+    <a class="btn vidro grande" href="#orientacoes"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/></svg>Orientações para o escritor</a>
+    <a class="btn vidro grande" href="#cadastro"><svg class="i" viewBox="0 0 24 24"><circle cx="10" cy="7" r="4"/><path d="M2.5 21c0-4 3.4-7 7.5-7 1.6 0 3 .4 4.2 1.1M18 15v6M15 18h6"/></svg>Cadastro de Escritor</a>
+    <a class="btn areia grande" href="#devocional"><svg class="i" viewBox="0 0 24 24"><path d="M2 5.5C4.8 4 8.6 4 12 6.2 15.4 4 19.2 4 22 5.5V19c-2.8-1.4-6.6-1.4-10 .8-3.4-2.2-7.2-2.2-10-.8z"/><path d="M12 6.2v13.6"/></svg>Enviar Devocional</a>
+  </div>
+  <article class="carta">
+    <h2>Seja bem-vindo ao projeto IMERSÃO!</h2>
+    <p>Que alegria ter você somando conosco neste desafio! Minha oração é que, através das suas palavras e das experiências que você tem vivido com Deus, outros jovens sejam inspirados a mergulhar nas profundezas das Escrituras.</p>
+    <p>Encare essa oportunidade com dedicação, responsabilidade e oração. Permita que Deus use a sua vida para edificar outras vidas. Creio que, juntos, construiremos algo muito especial!</p>
+    <p>Conto com você!</p>
+    <div class="assina">Pr. Thiago Pires</div>
+    <div class="prazo"><span>Prazo final para envio dos devocionais: <b>18/12/2026</b></span><span class="num" id="faltam"></span></div>
+  </article>
+  <div class="rodape"><img src="img/logo-mar-pib.png" alt="MAR · PIB">Um mergulho diário nas profundezas da Palavra de Deus</div>
+</section>
+
+
+<!-- ============ ORIENTAÇÕES ============ -->
+<style>
+.oris{list-style:none;margin:0;padding:0;display:grid;gap:14px}
+.ori{display:grid;grid-template-columns:auto minmax(0,1fr);gap:18px;align-items:start;background:rgba(3,38,51,.55);border:1px solid rgba(133,198,225,.28);border-radius:20px;padding:clamp(18px,3vw,26px);backdrop-filter:blur(10px)}
+.ori-n{font-family:"Cormorant Garamond",serif;font-weight:700;font-size:46px;line-height:.9;color:var(--areia);min-width:1.1em;text-align:center}
+.ori h3{font-size:clamp(23px,3vw,28px);color:var(--perola);margin-bottom:6px}
+.ori p{margin:0;color:var(--espuma)}
+.fim-ori{text-align:center;margin-top:28px}
+.fim-ori .acoes{margin-top:16px}
+</style>
+<section class="tela hide" id="v-orientacoes">
+  <img class="logo pq" src="img/logo-imersao.png" alt="Livro Imersão">
+  <div class="selo"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/></svg></div>
+  <h1 class="titulo">Orientações para o <b>escritor</b></h1>
+  <p class="sub">Dez orientações para escrever um devocional fiel à Palavra e que edifique quem vai ler.</p>
+  <ol class="oris">
+<li class="ori"><span class="ori-n">1</span><div><h3>Escreva sobre assuntos que você domina.</h3><p>Escolha temas com os quais você tem familiaridade, que já estudou ou que fazem parte da sua caminhada com Deus. Reconheça os limites do seu conhecimento e não tente ensinar aquilo que você ainda não compreendeu.</p></div></li>
+<li class="ori"><span class="ori-n">2</span><div><h3>Seja fiel às Escrituras.</h3><p>A Bíblia deve ser o fundamento do seu devocional. Leia o contexto da passagem, procure compreender o que o texto realmente comunica e tome cuidado para não utilizar versículos isolados apenas para sustentar uma ideia pessoal. Não faça a Bíblia dizer aquilo que ela não diz.</p></div></li>
+<li class="ori"><span class="ori-n">3</span><div><h3>Tenha responsabilidade com suas afirmações.</h3><p>Evite afirmações dúbias, precipitadas, perigosas ou que possam gerar interpretações equivocadas. Não apresente opiniões pessoais como verdades bíblicas, não faça promessas que Deus não fez e não invente informações para enriquecer seu texto. Se tiver dúvidas, procure orientação.</p></div></li>
+<li class="ori"><span class="ori-n">4</span><div><h3>Não tente lacrar.</h3><p>O objetivo de um devocional não é impressionar, gerar polêmica ou demonstrar superioridade espiritual. Não sacrifique uma verdade bíblica em nome de uma frase de efeito. Preocupe-se mais em edificar pessoas do que em produzir frases impactantes.</p></div></li>
+<li class="ori"><span class="ori-n">5</span><div><h3>Compartilhe experiências, mas mantenha a Palavra no centro.</h3><p>Experiências pessoais e testemunhos são muito bem-vindos e podem enriquecer bastante uma reflexão. Entretanto, eles não devem ocupar todo o devocional. Sua história deve servir à mensagem bíblica, e não substituir a mensagem. O protagonista do texto não deve ser você.</p></div></li>
+<li class="ori"><span class="ori-n">6</span><div><h3>Busque inspiração, mas seja original.</h3><p>Você pode consultar livros, comentários bíblicos, pregações, outros devocionais e ferramentas digitais para estudar e encontrar inspiração. Entretanto, não copie textos, reflexões ou ideias de outras pessoas como se fossem suas. Quando utilizar uma citação, identifique sua fonte. Queremos conhecer a sua maneira de comunicar aquilo que você tem aprendido com Deus.</p></div></li>
+<li class="ori"><span class="ori-n">7</span><div><h3>Lembre-se de quem estará lendo.</h3><p>Outros jovens estarão lendo aquilo que você escreveu. Pense em suas realidades, dificuldades, dúvidas, conflitos e desafios. Utilize uma linguagem simples, acessível, acolhedora e respeitosa. Não escreva para demonstrar o quanto você sabe, mas para ajudar alguém a compreender melhor a Palavra de Deus.</p></div></li>
+<li class="ori"><span class="ori-n">8</span><div><h3>Desenvolva uma ideia central.</h3><p>Você não precisa falar tudo sobre determinado assunto em um único devocional. Escolha uma verdade bíblica, desenvolva seu raciocínio e conduza o leitor a uma conclusão. Evite fugir do tema, repetir informações ou tentar abordar muitos assuntos ao mesmo tempo.</p></div></li>
+<li class="ori"><span class="ori-n">9</span><div><h3>Conduza o leitor a uma aplicação prática.</h3><p>Um bom devocional não termina apenas com uma informação interessante. Ele provoca reflexão e nos desafia a viver aquilo que aprendemos. Ao concluir seu texto, pergunte-se: de que maneira essa mensagem pode transformar as atitudes, escolhas ou relacionamento com Deus de quem está lendo?</p></div></li>
+<li class="ori"><span class="ori-n">10</span><div><h3>Escreva com oração, dedicação e humildade.</h3><p>Ore antes de escrever, dedique tempo ao estudo, releia seu texto e esteja aberto a correções e sugestões da equipe editorial. Não encare a revisão como uma crítica à sua capacidade, mas como parte do seu crescimento. Lembre-se da responsabilidade e do privilégio de comunicar a Palavra de Deus.</p></div></li>
+  </ol>
+  <div class="fim-ori"><div class="acoes duas-b"><a class="btn vidro" href="#cadastro">Fazer meu cadastro</a><a class="btn areia" href="#devocional">Enviar devocional</a></div><a class="voltar" href="#inicio">← Voltar ao início</a></div>
+</section>
+
+<!-- ============ FORMULÁRIOS ============ -->
+<style>
+.form{background:rgba(6,67,82,.55);border:1px solid rgba(133,198,225,.35);border-radius:22px;padding:clamp(20px,4vw,36px);backdrop-filter:blur(10px);box-shadow:0 30px 60px rgba(3,38,51,.35)}
+.campo{margin-bottom:16px}
+.campo label{display:block;font-weight:700;font-size:15px;margin-bottom:6px;color:var(--perola)}
+.campo label i{color:var(--areia);font-style:normal;margin-left:3px}
+.caixa{display:flex;align-items:flex-start;gap:12px;background:var(--perola);color:var(--fundo);border-radius:12px;padding:0 14px;border:2px solid transparent;transition:border-color .15s,box-shadow .15s}
+.caixa svg.i{margin-top:14px;color:var(--fundo)}
+.caixa:focus-within{border-color:var(--ceu);box-shadow:0 0 0 4px rgba(133,198,225,.25)}
+.caixa input,.caixa select,.caixa textarea{flex:1;border:0;background:transparent;color:var(--abismo);font-size:16px;padding:13px 0;outline:none;width:100%}
+.caixa textarea{resize:vertical;min-height:170px;line-height:1.6}
+.caixa textarea.curta{min-height:110px}
+.caixa select{appearance:none;cursor:pointer;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23064352' stroke-width='2.4' stroke-linecap='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E") right center/20px no-repeat;padding-right:28px}
+.caixa ::placeholder{color:#5f7c86}
+.campo.erro .caixa{border-color:var(--erro)}
+.msg-erro{color:var(--erro);font-size:13px;margin-top:5px;min-height:0}
+.dica{font-size:13px;color:var(--ceu);margin-top:5px;display:flex;justify-content:space-between;gap:10px}
+.duas{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 16px}
+.sep{border:0;border-top:1px solid rgba(211,231,237,.25);margin:8px 0 18px}
+.termo{display:flex;align-items:center;gap:12px;font-size:15px;color:var(--espuma);margin-bottom:22px}
+.termo input{width:24px;height:24px;accent-color:var(--areia);flex:none}
+.termo button{background:none;border:0;color:var(--perola);text-decoration:underline;font-weight:700;cursor:pointer;padding:0}
+.enviar{width:min(420px,100%);margin:0 auto}
+.btn svg.env{width:24px;height:24px}
+.voltar{display:block;text-align:center;margin-top:18px;color:var(--espuma);font-size:14px}
+.sucesso{text-align:center}
+.sucesso .ok{width:74px;height:74px;border-radius:50%;background:var(--areia);color:var(--abismo);display:grid;place-items:center;margin:0 auto 16px}
+.sucesso .ok svg{width:38px;height:38px;stroke-width:2.4}
+.sucesso h2{font-size:clamp(30px,5vw,42px);margin-bottom:10px}
+.sucesso p{color:var(--espuma);max-width:520px;margin:0 auto 10px}
+.sucesso .acoes{margin-top:24px}
+.aviso{background:rgba(255,180,168,.12);border:1px solid rgba(255,180,168,.45);color:#ffd9d2;padding:12px 16px;border-radius:12px;margin-bottom:16px;font-size:14px}
+@media(max-width:600px){.duas{grid-template-columns:1fr}}
+</style>
+
+<section class="tela hide" id="v-cadastro">
+  <img class="logo pq" src="img/logo-imersao.png" alt="Livro Imersão">
+  <div class="selo"><svg class="i" viewBox="0 0 24 24"><path d="M20 4C11 4 6 10 5 19l-1 1M5 19c4-1 8-3 10-7M9 15c2-4 5-7 9-9"/></svg></div>
+  <h1 class="titulo">Cadastro de <b>Escritor</b></h1>
+  <p class="sub">Faça seu cadastro para fazer parte deste projeto e compartilhar o que Deus tem colocado em seu coração.</p>
+  <form class="form" id="f-cad" novalidate>
+    <div id="cad-aviso" class="aviso hide"></div>
+    <div class="campo"><label for="c-nome">Nome completo<i>*</i></label>
+      <div class="caixa"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></svg><input id="c-nome" autocomplete="name" placeholder="Digite seu nome completo" required></div><div class="msg-erro"></div></div>
+    <div class="duas">
+      <div class="campo"><label for="c-rg">RG<i>*</i></label>
+        <div class="caixa"><svg class="i" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="8.5" cy="11" r="2"/><path d="M6 16c.6-1.5 4.4-1.5 5 0M14 10h4M14 13h4"/></svg><input id="c-rg" placeholder="Digite seu RG" maxlength="20" required></div><div class="msg-erro"></div></div>
+      <div class="campo"><label for="c-cpf">CPF<i>*</i></label>
+        <div class="caixa"><svg class="i" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="8.5" cy="11" r="2"/><path d="M6 16c.6-1.5 4.4-1.5 5 0M14 10h4M14 13h4"/></svg><input id="c-cpf" inputmode="numeric" placeholder="000.000.000-00" maxlength="14" required></div><div class="msg-erro"></div></div>
+    </div>
+    <div class="duas">
+      <div class="campo"><label for="c-nasc">Data de nascimento<i>*</i></label>
+        <div class="caixa"><svg class="i" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4M8 14h.01M12 14h.01M16 14h.01M8 17.5h.01M12 17.5h.01"/></svg><input id="c-nasc" inputmode="numeric" placeholder="dd/mm/aaaa" maxlength="10" required></div><div class="msg-erro"></div></div>
+      <div class="campo"><label for="c-email">E-mail<i>*</i></label>
+        <div class="caixa"><svg class="i" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg><input id="c-email" type="email" autocomplete="email" placeholder="Digite seu e-mail" required></div><div class="msg-erro"></div></div>
+    </div>
+    <div class="campo"><label for="c-end">Endereço completo<i>*</i></label>
+      <div class="caixa"><svg class="i" viewBox="0 0 24 24"><path d="M3 11l9-7 9 7M5 10v10h14V10M10 20v-6h4v6"/></svg><input id="c-end" autocomplete="street-address" placeholder="Rua, número, bairro, cidade e UF" required></div><div class="msg-erro"></div></div>
+    <div class="campo" style="max-width:340px"><label for="c-cep">CEP<i>*</i></label>
+      <div class="caixa"><svg class="i" viewBox="0 0 24 24"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0114 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg><input id="c-cep" inputmode="numeric" autocomplete="postal-code" placeholder="00000-000" maxlength="9" required></div><div class="msg-erro"></div></div>
+    <hr class="sep">
+    <div class="campo"><div class="termo"><input type="checkbox" id="c-termo"><label for="c-termo" style="display:inline;font-weight:400;font-size:15px;margin:0">Li e concordo com o</label> <button type="button" id="abre-termo">Termo de Participação</button>.</div><div class="msg-erro" style="margin-top:-16px;margin-bottom:12px"></div></div>
+    <button class="btn areia enviar" type="submit"><svg class="i env" viewBox="0 0 24 24"><path d="M22 2L11 13M22 2l-7 20-4-9-9-4z"/></svg>Enviar cadastro</button>
+    <a class="voltar" href="#inicio">← Voltar ao início</a>
+  </form>
+</section>
+
+<section class="tela hide" id="v-cad-ok">
+  <img class="logo pq" src="img/logo-imersao.png" alt="Livro Imersão">
+  <div class="carta sucesso" style="margin-top:30px">
+    <div class="ok"><svg class="i" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div>
+    <h2>Cadastro recebido, <span id="ok-nome"></span>!</h2>
+    <p>Agora você já faz parte do projeto Imersão. Seu nome já aparece na lista de escritores para o envio dos devocionais.</p>
+    <p>Prazo final para envio: <b style="color:var(--areia)">18/12/2026</b>.</p>
+    <div class="acoes duas-b"><a class="btn areia" href="#devocional">Enviar meu devocional</a><a class="btn lin" href="#inicio">Voltar ao início</a></div>
+  </div>
+</section>
+
+<section class="tela hide" id="v-devocional">
+  <img class="logo pq" src="img/logo-imersao.png" alt="Livro Imersão">
+  <div class="selo"><svg class="i" viewBox="0 0 24 24"><path d="M2 5.5C4.8 4 8.6 4 12 6.2 15.4 4 19.2 4 22 5.5V19c-2.8-1.4-6.6-1.4-10 .8-3.4-2.2-7.2-2.2-10-.8z"/><path d="M12 6.2v13.6"/></svg></div>
+  <h1 class="titulo">Envio de <b>Devocional</b></h1>
+  <p class="sub">Compartilhe o seu devocional para o Livro Imersão.<br><a href="#orientacoes">Leia as orientações para o escritor antes de enviar</a>.</p>
+  <form class="form" id="f-dev" novalidate>
+    <div id="dev-aviso" class="aviso hide"></div>
+    <div class="campo"><label for="d-esc">Escritor<i>*</i></label>
+      <div class="caixa"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></svg><select id="d-esc" required><option value="">Selecione o seu nome na lista de escritores</option></select></div>
+      <div class="msg-erro"></div><div class="dica"><span>Não encontrou seu nome? <a href="#cadastro">Faça seu cadastro primeiro</a>.</span></div></div>
+    <div class="campo"><label for="d-tit">Título do devocional<i>*</i></label>
+      <div class="caixa"><svg class="i" viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16zM13.5 6.5l4 4"/></svg><input id="d-tit" placeholder="Digite o título do seu devocional" maxlength="120" required></div><div class="msg-erro"></div></div>
+    <div class="campo"><label for="d-ref">Referência bíblica<i>*</i></label>
+      <div class="caixa"><svg class="i" viewBox="0 0 24 24"><path d="M2 5.5C4.8 4 8.6 4 12 6.2 15.4 4 19.2 4 22 5.5V19c-2.8-1.4-6.6-1.4-10 .8-3.4-2.2-7.2-2.2-10-.8z"/><path d="M12 6.2v13.6"/></svg><input id="d-ref" placeholder="Ex.: Neemias 2:17–18" maxlength="80" required></div><div class="msg-erro"></div></div>
+    <div class="campo"><label for="d-txt">Texto do devocional<i>*</i></label>
+      <div class="caixa"><svg class="i" viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6zM14 3v5h5M9 12h7M9 16h7"/></svg><textarea id="d-txt" placeholder="Digite ou cole aqui o texto do seu devocional..." required></textarea></div>
+      <div class="msg-erro"></div><div class="dica"><span>O texto pode ser colado direto do Word ou do celular.</span><span id="d-cont">0 palavras</span></div></div>
+    <div class="campo"><label for="d-ora">Oração final<i>*</i></label>
+      <div class="caixa"><svg class="i" viewBox="0 0 24 24"><path d="M12 3v8M9 21l3-10 3 10M7 12c-1.5 2-2.5 5-2 8M17 12c1.5 2 2.5 5 2 8M9 6l3-3 3 3"/></svg><textarea id="d-ora" class="curta" placeholder="Digite aqui a oração final..." required></textarea></div><div class="msg-erro"></div></div>
+    <button class="btn areia enviar" type="submit"><svg class="i env" viewBox="0 0 24 24"><path d="M22 2L11 13M22 2l-7 20-4-9-9-4z"/></svg>Enviar devocional</button>
+    <a class="voltar" href="#inicio">← Voltar ao início</a>
+  </form>
+</section>
+
+<section class="tela hide" id="v-dev-ok">
+  <img class="logo pq" src="img/logo-imersao.png" alt="Livro Imersão">
+  <div class="carta sucesso" style="margin-top:30px">
+    <div class="ok"><svg class="i" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div>
+    <h2>Devocional enviado!</h2>
+    <p>Recebemos “<span id="ok-tit"></span>”. Obrigado por compartilhar o que Deus tem falado com você. A equipe do projeto vai revisar o texto para o livro.</p>
+    <div class="acoes duas-b"><a class="btn areia" href="#devocional" id="outro">Enviar outro devocional</a><a class="btn lin" href="#inicio">Voltar ao início</a></div>
+  </div>
+</section>
+
+<!-- ============ PAINEL ============ -->
+<style>
+.painel{max-width:1180px}
+.p-cab{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:14px;margin:10px 0 22px}
+.p-cab h1{font-size:clamp(34px,5vw,48px)}
+.p-cab p{margin:4px 0 0;color:var(--espuma)}
+.nums{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-bottom:22px}
+.num-c{background:rgba(3,38,51,.6);border:1px solid rgba(133,198,225,.25);border-radius:16px;padding:16px 18px}
+.num-c b{display:block;font-family:"Cormorant Garamond",serif;font-size:42px;line-height:1;color:var(--areia)}
+.num-c span{font-size:13px;color:var(--espuma)}
+.abas{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}
+.abas button{border:1px solid rgba(133,198,225,.35);background:transparent;color:var(--espuma);padding:10px 18px;border-radius:999px;cursor:pointer;font-weight:600;min-height:44px}
+.abas button[aria-selected=true]{background:var(--perola);color:var(--abismo);border-color:var(--perola)}
+.filtros{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:14px}
+.filtros input,.filtros select{background:var(--perola);color:var(--abismo);border:0;border-radius:10px;padding:11px 14px;font-size:16px;min-height:44px}
+.filtros input{flex:1 1 240px}
+.vazio{text-align:center;padding:40px 20px;color:var(--espuma);border:1px dashed rgba(133,198,225,.35);border-radius:16px}
+.dev{background:var(--perola);color:var(--abismo);border-radius:16px;padding:18px 20px;margin-bottom:12px}
+.dev-top{display:flex;flex-wrap:wrap;gap:8px 16px;justify-content:space-between;align-items:flex-start}
+.dev h3{font-size:26px;color:var(--fundo)}
+.dev .meta{font-size:13px;color:#45606a;margin-top:4px}
+.dev .ref{font-weight:700;color:var(--mar)}
+.etq{font-size:12px;font-weight:700;padding:5px 12px;border-radius:999px;white-space:nowrap}
+.etq.recebido{background:#d3e7ed;color:#064352}.etq.aprovado{background:#cdebd9;color:#0f5132}.etq.revisar{background:#f6dfc0;color:#7a4a05}
+.dev details{margin-top:10px}
+.dev summary{cursor:pointer;font-weight:600;color:var(--mar);font-size:14px;padding:6px 0}
+.dev .corpo{white-space:pre-wrap;font-size:15px;line-height:1.7;margin:8px 0;max-width:72ch}
+.dev .oracao{white-space:pre-wrap;font-style:italic;background:#ece7da;border-radius:10px;padding:12px 14px;font-size:15px;max-width:72ch}
+.dev .bts{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.mb{border:1px solid #b9cdd4;background:#fff;color:var(--fundo);border-radius:10px;padding:8px 14px;font-weight:600;font-size:14px;cursor:pointer;min-height:40px}
+.mb:hover{background:var(--espuma)}
+.mb.perigo{color:#9b2c1d;border-color:#e8bcb4}
+.mb.ap{background:#0f5132;color:#fff;border-color:#0f5132}
+.tab-wrap{overflow-x:auto;background:var(--perola);border-radius:16px;color:var(--abismo)}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{text-align:left;padding:12px 14px;border-bottom:1px solid #e2ddd0;vertical-align:top}
+th{font-size:12px;color:#45606a;font-weight:700;background:#efe9dc}
+td.n{text-align:right;white-space:nowrap}
+.exp{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.exp .carta h2{font-size:28px}
+.login{max-width:440px;margin:30px auto}
+@media(max-width:800px){.nums{grid-template-columns:repeat(2,minmax(0,1fr))}.exp{grid-template-columns:1fr}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid #e2ddd0}.stack td{display:flow-root;border:0;padding:3px 12px;padding-inline-start:8.5em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-7.5em;font-weight:700;color:#45606a}.stack td:empty{display:none}}
+</style>
+
+<section class="tela hide" id="v-login">
+  <img class="logo pq" src="img/logo-imersao.png" alt="Livro Imersão">
+  <form class="form login" id="f-login" novalidate>
+    <h2 style="font-size:34px;text-align:center;margin-bottom:6px">Painel do organizador</h2>
+    <p style="text-align:center;color:var(--espuma);margin:0 0 20px;font-size:14px">Acesso restrito à equipe do projeto.</p>
+    <div id="login-aviso" class="aviso hide"></div>
+    <div class="campo" id="campo-email"><label for="l-email">E-mail</label><div class="caixa"><svg class="i" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg><input id="l-email" type="email" autocomplete="username"></div></div>
+    <div class="campo"><label for="l-senha">Senha</label><div class="caixa"><svg class="i" viewBox="0 0 24 24"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 018 0v3"/></svg><input id="l-senha" type="password" autocomplete="current-password"></div></div>
+    <button class="btn areia" style="width:100%" type="submit">Entrar</button>
+    <a class="voltar" href="#inicio">← Voltar ao início</a>
+  </form>
+</section>
+
+<section class="tela painel hide" id="v-painel">
+  <div class="p-cab">
+    <div><h1>Painel do Livro Imersão</h1><p id="p-status">Carregando…</p></div>
+    <button class="btn lin" id="sair" type="button">Sair</button>
+  </div>
+  <div class="nums">
+    <div class="num-c"><b id="n-esc">0</b><span>escritores cadastrados</span></div>
+    <div class="num-c"><b id="n-dev">0</b><span>devocionais recebidos</span></div>
+    <div class="num-c"><b id="n-apr">0</b><span>devocionais aprovados</span></div>
+    <div class="num-c"><b id="n-sem">0</b><span>escritores ainda sem envio</span></div>
+  </div>
+  <div class="abas" role="tablist">
+    <button role="tab" aria-selected="true" data-aba="a-dev">Devocionais</button>
+    <button role="tab" aria-selected="false" data-aba="a-esc">Escritores</button>
+    <button role="tab" aria-selected="false" data-aba="a-exp">Montar o livro</button>
+  </div>
+
+  <div id="a-dev">
+    <div class="filtros">
+      <input id="f-busca" type="search" placeholder="Buscar por título, referência ou texto">
+      <select id="f-esc"><option value="">Todos os escritores</option></select>
+      <select id="f-st"><option value="">Todos os status</option><option value="recebido">Recebido</option><option value="aprovado">Aprovado</option><option value="revisar">Revisar</option></select>
+    </div>
+    <div id="lista-dev"></div>
+  </div>
+
+  <div id="a-esc" class="hide">
+    <div class="filtros"><input id="f-busca-esc" type="search" placeholder="Buscar escritor por nome, CPF ou e-mail"></div>
+    <div class="tab-wrap"><table class="stack"><thead><tr><th>Nome</th><th>CPF</th><th>RG</th><th>Nascimento</th><th>E-mail</th><th>Endereço</th><th>CEP</th><th>Devocionais</th><th>Cadastro</th><th></th></tr></thead><tbody id="lista-esc"></tbody></table></div>
+  </div>
+
+  <div id="a-exp" class="hide">
+    <div class="exp">
+      <div class="carta"><h2>Baixar o livro</h2><p>Gera um arquivo do Word com os devocionais na ordem definida, cada um com título, referência, texto, oração e autor, pronto para a diagramação.</p>
+        <label class="termo" style="margin-bottom:14px"><input type="checkbox" id="so-apr" checked> Somente devocionais aprovados</label>
+        <button class="btn areia" id="b-livro" type="button">Baixar livro (.doc)</button></div>
+      <div class="carta"><h2>Lista de escritores</h2><p>Planilha com todos os dados de cadastro dos escritores (nome, RG, CPF, nascimento, e-mail, endereço e CEP).</p>
+        <button class="btn vidro" id="b-csv" type="button" style="margin-top:44px">Baixar planilha (.csv)</button></div>
+    </div>
+    <p id="exp-msg" style="color:var(--espuma);font-size:14px;text-align:center;margin-top:14px"></p>
+  </div>
+</section>
+
+</main>
+
+<!-- ============ MODAIS ============ -->
+<style>
+dialog{border:0;border-radius:20px;padding:0;max-width:min(680px,94vw);width:100%;background:var(--perola);color:var(--abismo);box-shadow:0 40px 80px rgba(0,0,0,.5)}
+dialog::backdrop{background:rgba(3,38,51,.75);backdrop-filter:blur(3px)}
+.dlg{padding:clamp(20px,4vw,32px);max-height:86vh;overflow:auto}
+.dlg h2{font-size:32px;color:var(--fundo);margin-bottom:12px}
+.dlg p,.dlg li{font-size:15px;line-height:1.65}
+.dlg .campo label{color:var(--fundo)}
+.dlg .caixa{background:#fff;border-color:#cfdde2}
+.dlg-bts{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:10px;margin-top:18px}
+.termo-dlg h3{font-family:Montserrat,sans-serif;font-size:14px;font-weight:700;color:var(--fundo);margin:18px 0 6px}
+.t-sup{font-size:12px;color:#45606a;margin:0 0 6px}
+.resumo{background:#fff;border:1px solid #d9e6ea;border-radius:14px;padding:4px 18px 8px}
+.resumo ul{padding-left:18px;margin:6px 0}.resumo li{margin-bottom:8px}
+.completo{margin-top:16px}.completo summary{cursor:pointer;font-weight:700;color:var(--mar);padding:8px 0;min-height:44px;display:flex;align-items:center}
+.completo summary::before{content:"▸";margin-right:8px;transition:transform .2s}.completo[open] summary::before{transform:rotate(90deg)}
+.completo p{font-size:14px;margin:0 0 8px}.completo .t-tit{font-family:"Cormorant Garamond",serif;font-size:22px;margin-top:8px}
+.alin{font-size:14px;margin:0 0 8px;padding-left:22px;list-style:none}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--perola);color:var(--abismo);font-weight:600;padding:12px 20px;border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,.35);z-index:50;max-width:92vw}
+</style>
+<dialog id="dlg-termo"><div class="dlg termo-dlg">
+  <p class="t-sup">Projeto literário “Imersão” · Ministério MAR · Primeira Igreja Batista em Jardim Camburi (PIBJC)</p>
+  <h2>Termo de Participação</h2>
+  <div class="resumo">
+    <h3>Em poucas palavras</h3>
+    <ul>
+      <li><b>É voluntário e gratuito.</b> Você não recebe pagamento, royalties ou parte das vendas, nem agora nem em novas edições, e isso não cria vínculo de trabalho.</li>
+      <li><b>Seus textos passam a ser do projeto.</b> Você cede os direitos dos devocionais à PIBJC, ao Ministério MAR e à editora Intencionais, de forma gratuita, exclusiva e definitiva, para livro físico, digital, áudio, traduções, redes sociais e outros usos do projeto.</li>
+      <li><b>Seu nome aparece sempre.</b> Você continua sendo reconhecido como autor dos seus textos.</li>
+      <li><b>Pode haver revisão.</b> A equipe pode corrigir e ajustar o texto, pedir mudanças ou decidir não publicá-lo.</li>
+      <li><b>O texto precisa ser seu.</b> Nada de cópia; citações sempre com a fonte.</li>
+      <li><b>Continua valendo</b> mesmo que você deixe o ministério ou a igreja.</li>
+    </ul>
+  </div>
+  <details class="completo"><summary>Ler o termo completo</summary>
+  <h3 class="t-tit">Termo de Participação Voluntária e Cessão Gratuita de Direitos Autorais</h3>
+<h3>CLÁUSULA 1ª – DA PARTICIPAÇÃO</h3>
+<p>O AUTOR declara participar de forma livre, espontânea e voluntária do projeto literário, contribuindo com a produção de textos destinados à composição de uma obra coletiva de caráter cristão, devocional, educativo e ministerial.</p>
+<p>A participação tem como finalidade contribuir para a edificação espiritual dos leitores, a divulgação dos princípios bíblicos e o desenvolvimento das atividades ministeriais da PIBJC e do Ministério MAR.</p>
+<h3>CLÁUSULA 2ª – DA AUSÊNCIA DE REMUNERAÇÃO</h3>
+<p>O AUTOR declara estar plenamente ciente de que sua participação é exclusivamente voluntária e gratuita, não gerando qualquer direito a remuneração, pagamento, cachê, comissão, royalties, participação nos lucros ou qualquer outra forma de compensação financeira.</p>
+<p>Essa condição permanece válida independentemente da quantidade de exemplares produzidos, comercializados ou distribuídos, bem como da realização de novas edições, reimpressões, traduções ou publicações em outros formatos.</p>
+<p>A participação no projeto não estabelece vínculo empregatício ou obrigação de contratação ou remuneração futura.</p>
+<h3>CLÁUSULA 3ª – DA CESSÃO DOS DIREITOS AUTORAIS</h3>
+<p>O AUTOR cede e transfere, de forma gratuita, exclusiva, definitiva, irrevogável e irretratável, ressalvadas as hipóteses previstas em lei, os direitos patrimoniais de autor relativos aos textos identificados neste instrumento à PIBJC, ao Ministério MAR e à editora Intencionais.</p>
+<p>A cessão é válida no Brasil e no exterior, durante todo o prazo de proteção legal dos direitos patrimoniais da obra, não se encerrando com o falecimento do AUTOR, observados os limites estabelecidos pela legislação vigente.</p>
+<p>A cessão compreende as seguintes modalidades de utilização existentes na data da assinatura:</p>
+<ul class="alin">
+<li>a) Publicação, reprodução e impressão;</li>
+<li>b) Comercialização e distribuição gratuita ou remunerada;</li>
+<li>c) Reedição e reimpressão;</li>
+<li>d) Publicação em formato físico, digital e eletrônico;</li>
+<li>e) Produção de audiolivros e conteúdos audiovisuais;</li>
+<li>f) Tradução para outros idiomas;</li>
+<li>g) Adaptação para materiais didáticos, devocionais e ministeriais;</li>
+<li>h) Utilização integral ou parcial em redes sociais, sites, aplicativos e plataformas digitais;</li>
+<li>i) Inclusão em outras obras, coletâneas, campanhas e projetos institucionais;</li>
+<li>j) Divulgação e utilização em atividades religiosas, educativas e promocionais;</li>
+<li>k) Licenciamento a terceiros para as finalidades previstas neste instrumento.</li>
+</ul>
+<p>As utilizações aqui autorizadas não dependerão de nova autorização do AUTOR nem gerarão obrigação de pagamento adicional, respeitados os direitos morais de autoria.</p>
+<h3>CLÁUSULA 4ª – DA REVISÃO E ADEQUAÇÃO EDITORIAL</h3>
+<p>O AUTOR autoriza a organização do projeto, a PIBJC, o Ministério MAR e a editora Intencionais a realizarem revisões ortográficas, gramaticais, teológicas e editoriais, bem como ajustes de linguagem, extensão, título, estrutura e formatação dos textos.</p>
+<p>As alterações deverão respeitar a integridade da obra, a honra e a reputação do AUTOR, observados seus direitos morais.</p>
+<p>A organização poderá aprovar, solicitar alterações ou optar pela não publicação dos textos apresentados, de acordo com os critérios editoriais, doutrinários e ministeriais estabelecidos para o projeto.</p>
+<p>A entrega de um texto não garante sua publicação.</p>
+<h3>CLÁUSULA 5ª – DO RECONHECIMENTO DA AUTORIA</h3>
+<p>Embora os direitos patrimoniais sejam cedidos nos termos deste instrumento, permanecem preservados os direitos morais do AUTOR, especialmente o direito ao reconhecimento de sua autoria, conforme a Lei nº 9.610/1998.</p>
+<p>O nome do AUTOR será identificado nas publicações de sua contribuição, de acordo com a estrutura editorial adotada.</p>
+<p>A participação como escritor colaborador não implica titularidade sobre a totalidade da obra coletiva, sua identidade visual, seu projeto editorial ou os textos produzidos pelos demais participantes.</p>
+<h3>CLÁUSULA 6ª – DA ORIGINALIDADE E RESPONSABILIDADE PELO CONTEÚDO</h3>
+<p>O AUTOR declara que os textos entregues são de sua autoria e que possui os direitos necessários para realizar a presente cessão.</p>
+<p>Compromete-se a não apresentar conteúdos plagiados, reproduções indevidas de obras de terceiros ou materiais que violem direitos autorais, direitos de imagem, privacidade ou outros direitos legalmente protegidos.</p>
+<p>Eventuais citações, referências, testemunhos e conteúdos de terceiros deverão respeitar a legislação vigente, com a devida identificação das fontes e obtenção de autorizações, quando necessárias.</p>
+<p>O AUTOR assume responsabilidade pelas informações e declarações de sua autoria, sem prejuízo das responsabilidades legais dos demais envolvidos na publicação.</p>
+<h3>CLÁUSULA 7ª – DA DESTINAÇÃO DOS RECURSOS</h3>
+<p>Os valores eventualmente arrecadados com a comercialização da obra serão administrados conforme as decisões institucionais da PIBJC e os acordos estabelecidos com a editora, podendo ser destinados ao custeio da produção, impressão, distribuição e divulgação, bem como ao desenvolvimento de atividades ministeriais, missionárias, sociais e institucionais.</p>
+<p>O AUTOR não terá direito a qualquer percentual sobre esses recursos, independentemente do volume de vendas ou da quantidade de edições realizadas.</p>
+<h3>CLÁUSULA 8ª – DA VIGÊNCIA E CONTINUIDADE</h3>
+<p>A presente cessão permanecerá válida durante todo o prazo de proteção patrimonial previsto na legislação brasileira, ainda que o AUTOR deixe de integrar o Ministério MAR, a PIBJC ou qualquer atividade relacionada ao projeto.</p>
+<p>O desligamento do AUTOR não implicará cancelamento automático da cessão nem impedirá a continuidade da publicação, comercialização, distribuição ou utilização dos textos nas modalidades expressamente autorizadas.</p>
+<h3>CLÁUSULA 9ª – DAS DISPOSIÇÕES FINAIS</h3>
+<p>O AUTOR declara ter lido, compreendido e aceitado integralmente as condições deste instrumento, firmando-o de maneira livre e consciente, sem qualquer expectativa de remuneração presente ou futura.</p>
+<p>As partes reconhecem que este instrumento é regido pela legislação brasileira, especialmente pela Lei nº 9.610/1998, respeitados os direitos morais e os demais direitos legalmente indisponíveis.</p>
+  </details>
+  <div class="dlg-bts"><button class="mb" type="button" data-fecha>Fechar</button><button class="mb ap" type="button" id="aceito">Li e concordo</button></div>
+</div></dialog>
+
+<dialog id="dlg-edit"><form class="dlg" id="f-edit" method="dialog">
+  <h2>Editar devocional</h2>
+  <div class="campo"><label for="e-tit">Título</label><div class="caixa"><input id="e-tit" maxlength="120"></div></div>
+  <div class="duas">
+    <div class="campo"><label for="e-ref">Referência bíblica</label><div class="caixa"><input id="e-ref" maxlength="80"></div></div>
+    <div class="campo"><label for="e-ord">Ordem no livro</label><div class="caixa"><input id="e-ord" type="number" min="1" placeholder="Ex.: 1"></div></div>
+  </div>
+  <div class="campo"><label for="e-txt">Texto</label><div class="caixa"><textarea id="e-txt"></textarea></div></div>
+  <div class="campo"><label for="e-ora">Oração final</label><div class="caixa"><textarea id="e-ora" class="curta"></textarea></div></div>
+  <div class="campo"><label for="e-st">Status</label><div class="caixa"><select id="e-st"><option value="recebido">Recebido</option><option value="aprovado">Aprovado</option><option value="revisar">Revisar</option></select></div></div>
+  <div class="dlg-bts"><button class="mb" type="button" data-fecha>Cancelar</button><button class="mb ap" type="button" id="salvar-ed">Salvar alterações</button></div>
+</form></dialog>
+
+<dialog id="dlg-conf"><div class="dlg">
+  <h2 id="conf-tit">Excluir?</h2><p id="conf-txt"></p>
+  <div class="dlg-bts"><button class="mb" type="button" data-fecha>Cancelar</button><button class="mb perigo" type="button" id="conf-ok">Excluir</button></div>
+</div></dialog>
+
+<div class="toast hide" id="toast" role="status"></div>
+
+<script src="config.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
