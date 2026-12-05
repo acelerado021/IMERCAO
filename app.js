@@ -149,7 +149,21 @@ const mask = {
   data: v => { v = so(v).slice(0, 8); return v.replace(/(\d{2})(\d)/, "$1/$2").replace(/(\d{2})(\d)/, "$1/$2"); }
 };
 $("#c-cpf").addEventListener("input", e => e.target.value = mask.cpf(e.target.value));
-$("#c-cep").addEventListener("input", e => e.target.value = mask.cep(e.target.value));
+$("#c-cep").addEventListener("input", e => { e.target.value = mask.cep(e.target.value); if (so(e.target.value).length === 8) buscaCep(so(e.target.value)); });
+$("#c-uf").addEventListener("input", e => e.target.value = e.target.value.replace(/[^A-Za-z]/g, "").toUpperCase());
+let cepUlt = "";
+async function buscaCep(c){
+  if (c === cepUlt) return; cepUlt = c;
+  const info = $("#cep-info"); info.textContent = "Buscando endereço…";
+  try{
+    const r = await fetch("https://viacep.com.br/ws/" + c + "/json/"); const j = await r.json();
+    if (j.erro){ info.textContent = "CEP não encontrado. Preencha o endereço manualmente."; marca($("#c-cep"), ""); return; }
+    $("#c-rua").value = j.logradouro || ""; $("#c-bairro").value = j.bairro || ""; $("#c-cid").value = j.localidade || ""; $("#c-uf").value = j.uf || "";
+    ["c-cep", "c-rua", "c-bairro", "c-cid", "c-uf"].forEach(id => marca($("#" + id), ""));
+    info.textContent = "Endereço encontrado. Agora coloque o número e o complemento.";
+    ($("#c-rua").value ? $("#c-num") : $("#c-rua")).focus();
+  }catch(e){ info.textContent = "Não foi possível buscar o CEP agora. Preencha o endereço manualmente."; cepUlt = ""; }
+}
 $("#c-nasc").addEventListener("input", e => e.target.value = mask.data(e.target.value));
 function cpfOk(c){
   c = so(c); if (c.length !== 11 || /^(\d)\1+$/.test(c)) return false;
@@ -184,8 +198,12 @@ $("#f-cad").addEventListener("submit", async ev => {
     ["c-cpf", !cpfOk(v("c-cpf")) ? "CPF inválido. Confira os números." : ""],
     ["c-nasc", !dataISO(v("c-nasc")) ? "Informe a data no formato dd/mm/aaaa." : ""],
     ["c-email", !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v("c-email")) ? "Informe um e-mail válido." : ""],
-    ["c-end", v("c-end").length < 10 ? "Informe rua, número, bairro, cidade e UF." : ""],
     ["c-cep", so(v("c-cep")).length !== 8 ? "O CEP deve ter 8 números." : ""],
+    ["c-rua", v("c-rua").length < 3 ? "Informe o logradouro." : ""],
+    ["c-num", !v("c-num") ? "Informe o número (ou S/N)." : ""],
+    ["c-bairro", !v("c-bairro") ? "Informe o bairro." : ""],
+    ["c-cid", !v("c-cid") ? "Informe a cidade." : ""],
+    ["c-uf", !/^[A-Za-z]{2}$/.test(v("c-uf")) ? "UF com 2 letras." : ""],
     ["c-termo", !f("c-termo").checked ? "É preciso aceitar o Termo de Participação." : ""]
   ];
   regras.forEach(([id, m]) => marca(f(id), m));
@@ -194,7 +212,7 @@ $("#f-cad").addEventListener("submit", async ev => {
   try{
     const id = await dados.addEscritor({
       nome: v("c-nome").replace(/\s+/g, " "), rg: v("c-rg"), cpf: mask.cpf(v("c-cpf")), nascimento: dataISO(v("c-nasc")),
-      email: v("c-email").toLowerCase(), endereco: v("c-end"), cep: mask.cep(v("c-cep")), termo_aceito: true
+      email: v("c-email").toLowerCase(), endereco: `${v("c-rua")}, ${v("c-num")}${v("c-comp") ? " - " + v("c-comp") : ""}, ${v("c-bairro")}, ${v("c-cid")}/${v("c-uf").toUpperCase()}`, cep: mask.cep(v("c-cep")), termo_aceito: true
     });
     ls.set("imersao_meu", id);
     $("#ok-nome").textContent = v("c-nome").split(" ")[0];
@@ -228,7 +246,7 @@ $("#f-dev").addEventListener("submit", async ev => {
   const regras = [
     ["d-esc", !v("d-esc") ? "Selecione o seu nome." : ""],
     ["d-tit", !v("d-tit") ? "Informe o título." : ""],
-    ["d-ref", !v("d-ref") ? "Informe a referência bíblica." : ""],
+    ["d-ref", !v("d-ref") ? "Escreva o texto bíblico com a referência." : ""],
     ["d-txt", palavras(v("d-txt")) < 30 ? "O texto parece curto demais. Escreva o devocional completo." : ""],
     ["d-ora", !v("d-ora") ? "Escreva a oração final." : ""]
   ];
@@ -286,7 +304,7 @@ function renderDev(){
   $("#lista-dev").innerHTML = !l.length ? `<div class="vazio">${BASE.dev.length ? "Nenhum devocional encontrado com esses filtros." : "Nenhum devocional recebido ainda. Assim que os escritores enviarem, eles aparecem aqui."}</div>` :
     l.map(d => `<article class="dev">
       <div class="dev-top"><div><h3>${esc(d.titulo)}</h3>
-        <div class="meta"><span class="ref">${esc(d.referencia)}</span> · ${esc(nomeDe(d.escritor_id))} · enviado em ${esc(quando(d.created_at))} · ${palavras(d.texto || "")} palavras${d.ordem ? " · ordem no livro: " + esc(d.ordem) : ""}</div></div>
+        <div class="ref">${esc(d.referencia)}</div><div class="meta">${esc(nomeDe(d.escritor_id))} · enviado em ${esc(quando(d.created_at))} · ${palavras(d.texto || "")} palavras${d.ordem ? " · ordem no livro: " + esc(d.ordem) : ""}</div></div>
         <span class="etq ${esc(d.status)}">${esc(ST[d.status] || d.status)}</span></div>
       <details><summary>Ler devocional completo</summary><div class="corpo">${esc(d.texto)}</div><div class="oracao">${esc(d.oracao)}</div></details>
       <div class="bts">
@@ -353,7 +371,7 @@ $("#b-livro").addEventListener("click", () => {
   if (!l.length){ $("#exp-msg").textContent = $("#so-apr").checked ? "Ainda não há devocionais aprovados." : "Ainda não há devocionais."; return; }
   const par = t => esc(t).split(/\n{2,}/).map(p => `<p>${p.replace(/\n/g, "<br>")}</p>`).join("");
   const html = `<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" xmlns="http://www.w3.org/TR/REC-html40"><head><meta charset="utf-8"><title>Livro Imersão</title>
-<style>body{font-family:Georgia,serif;font-size:12pt;line-height:1.5}h1{font-size:30pt;text-align:center;color:#064352;margin-top:200pt}h2{font-size:20pt;color:#064352;margin:0 0 4pt}.ref{font-family:Arial;font-weight:bold;color:#086477;font-size:11pt}.aut{font-family:Arial;color:#555;font-size:10pt;margin-bottom:14pt}.ora{font-style:italic;background:#F8F5ED;padding:8pt}.dia{font-family:Arial;font-size:10pt;letter-spacing:2pt;color:#398DAB}</style></head><body>
+<style>body{font-family:Georgia,serif;font-size:12pt;line-height:1.5}h1{font-size:30pt;text-align:center;color:#064352;margin-top:200pt}h2{font-size:20pt;color:#064352;margin:0 0 4pt}.ref{font-style:italic;color:#086477;font-size:11.5pt;border-left:3pt solid #D9C5A0;padding-left:8pt}.aut{font-family:Arial;color:#555;font-size:10pt;margin-bottom:14pt}.ora{font-style:italic;background:#F8F5ED;padding:8pt}.dia{font-family:Arial;font-size:10pt;letter-spacing:2pt;color:#398DAB}</style></head><body>
 <h1>Livro Imersão</h1><p style="text-align:center;font-style:italic">Um mergulho diário nas profundezas da Palavra de Deus</p>
 ${l.map((d, i) => `<br clear="all" style="page-break-before:always"><p class="dia">DIA ${i + 1}</p><h2>${esc(d.titulo)}</h2><p class="ref">${esc(d.referencia)}</p><p class="aut">Por ${esc(nomeDe(d.escritor_id))}</p>${par(d.texto)}<p><b>Oração</b></p><div class="ora">${par(d.oracao)}</div>`).join("")}
 </body></html>`;

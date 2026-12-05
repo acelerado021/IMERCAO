@@ -86,6 +86,7 @@ svg.i{width:20px;height:20px;flex:none;stroke:currentColor;fill:none;stroke-widt
 .carta{background:rgba(3,38,51,.55);border:1px solid rgba(133,198,225,.28);border-radius:22px;padding:clamp(22px,4vw,38px);backdrop-filter:blur(10px)}
 .carta h2{font-size:clamp(28px,4.4vw,38px);margin-bottom:14px;color:var(--perola)}
 .carta p{margin:0 0 14px;color:var(--espuma)}
+.segredo{color:var(--perola)!important;font-weight:600}
 .assina{font-family:"Cormorant Garamond",serif;font-style:italic;font-size:24px;color:var(--areia);margin-top:6px}
 .prazo{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;margin-top:22px;padding:16px 18px;border-radius:14px;background:rgba(217,197,160,.12);border:1px solid rgba(217,197,160,.4)}
 .prazo b{color:var(--areia)}
@@ -103,9 +104,9 @@ svg.i{width:20px;height:20px;flex:none;stroke:currentColor;fill:none;stroke-widt
   </div>
   <article class="carta">
     <h2>Seja bem-vindo ao projeto IMERSÃO!</h2>
-    <p>Que alegria ter você somando conosco neste desafio! Minha oração é que, através das suas palavras e das experiências que você tem vivido com Deus, outros jovens sejam inspirados a mergulhar nas profundezas das Escrituras.</p>
+    <p>Que alegria ter você somando conosco na criação deste livro. Minha oração é que, através das suas palavras e das experiências que você tem vivido com Deus, outros jovens sejam inspirados a mergulhar nas profundezas das Escrituras.</p>
     <p>Encare essa oportunidade com dedicação, responsabilidade e oração. Permita que Deus use a sua vida para edificar outras vidas. Creio que, juntos, construiremos algo muito especial!</p>
-    <p>Conto com você!</p>
+    <p class="segredo">E não se esqueça que este é um segredo nosso até o dia do lançamento, ok? Não compartilhe com ninguém, nos ajude a manter essa surpresa!</p>
     <div class="assina">Pr. Thiago Pires</div>
     <div class="prazo"><span>Prazo final para envio dos devocionais: <b>18/12/2026</b></span><span class="num" id="faltam"></span></div>
   </article>
@@ -127,7 +128,7 @@ svg.i{width:20px;height:20px;flex:none;stroke:currentColor;fill:none;stroke-widt
   <img class="logo pq" src="img/logo-imersao.png" alt="Livro Imersão">
   <div class="selo"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/></svg></div>
   <h1 class="titulo">Orientações para o <b>escritor</b></h1>
-  <p class="sub">Dez orientações para escrever um devocional fiel à Palavra e que edifique quem vai ler.</p>
+  <p class="sub">Dez orientações para escrever um devocional fiel à Palavra e que edifique nossos leitores.</p>
   <ol class="oris">
 <li class="ori"><span class="ori-n">1</span><div><h3>Escreva sobre assuntos que você domina.</h3><p>Escolha temas com os quais você tem familiaridade, que já estudou ou que fazem parte da sua caminhada com Deus. Reconheça os limites do seu conhecimento e não tente ensinar aquilo que você ainda não compreendeu.</p></div></li>
 <li class="ori"><span class="ori-n">2</span><div><h3>Seja fiel às Escrituras.</h3><p>A Bíblia deve ser o fundamento do seu devocional. Leia o contexto da passagem, procure compreender o que o texto realmente comunica e tome cuidado para não utilizar versículos isolados apenas para sustentar uma ideia pessoal. Não faça a Bíblia dizer aquilo que ela não diz.</p></div></li>
@@ -154,6 +155,7 @@ svg.i{width:20px;height:20px;flex:none;stroke:currentColor;fill:none;stroke-widt
 .caixa:focus-within{border-color:var(--ceu);box-shadow:0 0 0 4px rgba(133,198,225,.25)}
 .caixa input,.caixa select,.caixa textarea{flex:1;border:0;background:transparent;color:var(--abismo);font-size:16px;padding:13px 0;outline:none;width:100%}
 .caixa textarea{resize:vertical;min-height:170px;line-height:1.6}
+.caixa textarea.biblia{min-height:100px;font-style:italic}
 .caixa textarea.curta{min-height:110px}
 .caixa select{appearance:none;cursor:pointer;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23064352' stroke-width='2.4' stroke-linecap='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E") right center/20px no-repeat;padding-right:28px}
 .caixa ::placeholder{color:#5f7c86}
@@ -161,6 +163,8 @@ svg.i{width:20px;height:20px;flex:none;stroke:currentColor;fill:none;stroke-widt
 .msg-erro{color:var(--erro);font-size:13px;margin-top:5px;min-height:0}
 .dica{font-size:13px;color:var(--ceu);margin-top:5px;display:flex;justify-content:space-between;gap:10px}
 .duas{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 16px}
+.tres{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1.3fr) minmax(0,.5fr);gap:0 16px}
+@media(max-width:600px){.tres{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.tres .campo:first-child{grid-column:1/-1}}
 .sep{border:0;border-top:1px solid rgba(211,231,237,.25);margin:8px 0 18px}
 .termo{display:flex;align-items:center;gap:12px;font-size:15px;color:var(--espuma);margin-bottom:22px}
 .termo input{width:24px;height:24px;accent-color:var(--areia);flex:none}
@@ -199,10 +203,24 @@ svg.i{width:20px;height:20px;flex:none;stroke:currentColor;fill:none;stroke-widt
       <div class="campo"><label for="c-email">E-mail<i>*</i></label>
         <div class="caixa"><svg class="i" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg><input id="c-email" type="email" autocomplete="email" placeholder="Digite seu e-mail" required></div><div class="msg-erro"></div></div>
     </div>
-    <div class="campo"><label for="c-end">Endereço completo<i>*</i></label>
-      <div class="caixa"><svg class="i" viewBox="0 0 24 24"><path d="M3 11l9-7 9 7M5 10v10h14V10M10 20v-6h4v6"/></svg><input id="c-end" autocomplete="street-address" placeholder="Rua, número, bairro, cidade e UF" required></div><div class="msg-erro"></div></div>
     <div class="campo" style="max-width:340px"><label for="c-cep">CEP<i>*</i></label>
-      <div class="caixa"><svg class="i" viewBox="0 0 24 24"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0114 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg><input id="c-cep" inputmode="numeric" autocomplete="postal-code" placeholder="00000-000" maxlength="9" required></div><div class="msg-erro"></div></div>
+      <div class="caixa"><svg class="i" viewBox="0 0 24 24"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0114 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg><input id="c-cep" inputmode="numeric" autocomplete="postal-code" placeholder="00000-000" maxlength="9" required></div><div class="msg-erro"></div><div class="dica"><span id="cep-info">Digite o CEP e o endereço é preenchido automaticamente.</span></div></div>
+    <div class="campo"><label for="c-rua">Logradouro<i>*</i></label>
+      <div class="caixa"><svg class="i" viewBox="0 0 24 24"><path d="M3 11l9-7 9 7M5 10v10h14V10M10 20v-6h4v6"/></svg><input id="c-rua" autocomplete="address-line1" placeholder="Rua, avenida…" required></div><div class="msg-erro"></div></div>
+    <div class="duas">
+      <div class="campo"><label for="c-num">Número<i>*</i></label>
+        <div class="caixa"><input id="c-num" inputmode="numeric" placeholder="Nº" maxlength="10" required></div><div class="msg-erro"></div></div>
+      <div class="campo"><label for="c-comp">Complemento</label>
+        <div class="caixa"><input id="c-comp" placeholder="Apto, bloco, casa… (opcional)" maxlength="60"></div><div class="msg-erro"></div></div>
+    </div>
+    <div class="tres">
+      <div class="campo"><label for="c-bairro">Bairro<i>*</i></label>
+        <div class="caixa"><input id="c-bairro" placeholder="Bairro" required></div><div class="msg-erro"></div></div>
+      <div class="campo"><label for="c-cid">Cidade<i>*</i></label>
+        <div class="caixa"><input id="c-cid" autocomplete="address-level2" placeholder="Cidade" required></div><div class="msg-erro"></div></div>
+      <div class="campo"><label for="c-uf">UF<i>*</i></label>
+        <div class="caixa"><input id="c-uf" autocomplete="address-level1" placeholder="UF" maxlength="2" required></div><div class="msg-erro"></div></div>
+    </div>
     <hr class="sep">
     <div class="campo"><div class="termo"><input type="checkbox" id="c-termo"><label for="c-termo" style="display:inline;font-weight:400;font-size:15px;margin:0">Li e concordo com o</label> <button type="button" id="abre-termo">Termo de Participação</button>.</div><div class="msg-erro" style="margin-top:-16px;margin-bottom:12px"></div></div>
     <button class="btn areia enviar" type="submit"><svg class="i env" viewBox="0 0 24 24"><path d="M22 2L11 13M22 2l-7 20-4-9-9-4z"/></svg>Enviar cadastro</button>
@@ -225,7 +243,7 @@ svg.i{width:20px;height:20px;flex:none;stroke:currentColor;fill:none;stroke-widt
   <img class="logo pq" src="img/logo-imersao.png" alt="Livro Imersão">
   <div class="selo"><svg class="i" viewBox="0 0 24 24"><path d="M2 5.5C4.8 4 8.6 4 12 6.2 15.4 4 19.2 4 22 5.5V19c-2.8-1.4-6.6-1.4-10 .8-3.4-2.2-7.2-2.2-10-.8z"/><path d="M12 6.2v13.6"/></svg></div>
   <h1 class="titulo">Envio de <b>Devocional</b></h1>
-  <p class="sub">Compartilhe o seu devocional para o Livro Imersão.<br><a href="#orientacoes">Leia as orientações para o escritor antes de enviar</a>.</p>
+  <p class="sub">Compartilhe aqui o seu devocional para o livro “Imersão”.<br><a href="#orientacoes">Leia as orientações para o escritor antes de enviar</a>.</p>
   <form class="form" id="f-dev" novalidate>
     <div id="dev-aviso" class="aviso hide"></div>
     <div class="campo"><label for="d-esc">Escritor<i>*</i></label>
@@ -233,8 +251,8 @@ svg.i{width:20px;height:20px;flex:none;stroke:currentColor;fill:none;stroke-widt
       <div class="msg-erro"></div><div class="dica"><span>Não encontrou seu nome? <a href="#cadastro">Faça seu cadastro primeiro</a>.</span></div></div>
     <div class="campo"><label for="d-tit">Título do devocional<i>*</i></label>
       <div class="caixa"><svg class="i" viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16zM13.5 6.5l4 4"/></svg><input id="d-tit" placeholder="Digite o título do seu devocional" maxlength="120" required></div><div class="msg-erro"></div></div>
-    <div class="campo"><label for="d-ref">Referência bíblica<i>*</i></label>
-      <div class="caixa"><svg class="i" viewBox="0 0 24 24"><path d="M2 5.5C4.8 4 8.6 4 12 6.2 15.4 4 19.2 4 22 5.5V19c-2.8-1.4-6.6-1.4-10 .8-3.4-2.2-7.2-2.2-10-.8z"/><path d="M12 6.2v13.6"/></svg><input id="d-ref" placeholder="Ex.: Neemias 2:17–18" maxlength="80" required></div><div class="msg-erro"></div></div>
+    <div class="campo"><label for="d-ref">Texto bíblico com referência<i>*</i></label>
+      <div class="caixa"><svg class="i" viewBox="0 0 24 24"><path d="M2 5.5C4.8 4 8.6 4 12 6.2 15.4 4 19.2 4 22 5.5V19c-2.8-1.4-6.6-1.4-10 .8-3.4-2.2-7.2-2.2-10-.8z"/><path d="M12 6.2v13.6"/></svg><textarea id="d-ref" class="biblia" placeholder="Ex.: “O Senhor é meu pastor, nada me faltará”. (Salmo 23.1)" required></textarea></div><div class="msg-erro"></div></div>
     <div class="campo"><label for="d-txt">Texto do devocional<i>*</i></label>
       <div class="caixa"><svg class="i" viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6zM14 3v5h5M9 12h7M9 16h7"/></svg><textarea id="d-txt" placeholder="Digite ou cole aqui o texto do seu devocional..." required></textarea></div>
       <div class="msg-erro"></div><div class="dica"><span>O texto pode ser colado direto do Word ou do celular.</span><span id="d-cont">0 palavras</span></div></div>
@@ -276,7 +294,7 @@ svg.i{width:20px;height:20px;flex:none;stroke:currentColor;fill:none;stroke-widt
 .dev-top{display:flex;flex-wrap:wrap;gap:8px 16px;justify-content:space-between;align-items:flex-start}
 .dev h3{font-size:26px;color:var(--fundo)}
 .dev .meta{font-size:13px;color:#45606a;margin-top:4px}
-.dev .ref{font-weight:700;color:var(--mar)}
+.dev .ref{font-style:italic;color:var(--mar);border-left:3px solid var(--areia);padding:2px 0 2px 12px;margin:8px 0 4px;white-space:pre-wrap;max-width:72ch}
 .etq{font-size:12px;font-weight:700;padding:5px 12px;border-radius:999px;white-space:nowrap}
 .etq.recebido{background:#d3e7ed;color:#064352}.etq.aprovado{background:#cdebd9;color:#0f5132}.etq.revisar{background:#f6dfc0;color:#7a4a05}
 .dev details{margin-top:10px}
@@ -332,7 +350,7 @@ td.n{text-align:right;white-space:nowrap}
 
   <div id="a-dev">
     <div class="filtros">
-      <input id="f-busca" type="search" placeholder="Buscar por título, referência ou texto">
+      <input id="f-busca" type="search" placeholder="Buscar por título, texto bíblico ou devocional">
       <select id="f-esc"><option value="">Todos os escritores</option></select>
       <select id="f-st"><option value="">Todos os status</option><option value="recebido">Recebido</option><option value="aprovado">Aprovado</option><option value="revisar">Revisar</option></select>
     </div>
@@ -450,7 +468,7 @@ dialog::backdrop{background:rgba(3,38,51,.75);backdrop-filter:blur(3px)}
   <h2>Editar devocional</h2>
   <div class="campo"><label for="e-tit">Título</label><div class="caixa"><input id="e-tit" maxlength="120"></div></div>
   <div class="duas">
-    <div class="campo"><label for="e-ref">Referência bíblica</label><div class="caixa"><input id="e-ref" maxlength="80"></div></div>
+    <div class="campo"><label for="e-ref">Texto bíblico com referência</label><div class="caixa"><textarea id="e-ref" class="curta"></textarea></div></div>
     <div class="campo"><label for="e-ord">Ordem no livro</label><div class="caixa"><input id="e-ord" type="number" min="1" placeholder="Ex.: 1"></div></div>
   </div>
   <div class="campo"><label for="e-txt">Texto</label><div class="caixa"><textarea id="e-txt"></textarea></div></div>
