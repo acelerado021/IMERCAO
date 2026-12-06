@@ -199,6 +199,10 @@ const quando = iso => { try{ return new Date(iso).toLocaleDateString("pt-BR"); }
 function marca(input, msg){
   const c = input.closest(".campo"); c.classList.toggle("erro", !!msg); c.querySelector(".msg-erro").textContent = msg || "";
 }
+const VSEP = "\nVersão: ";
+const juntaRef = (ref, ver) => ref + VSEP + ver;
+const separaRef = r => { r = String(r || ""); const i = r.lastIndexOf(VSEP); return i < 0 ? { ref: r, ver: "" } : { ref: r.slice(0, i), ver: r.slice(i + VSEP.length) }; };
+const abrevVer = v => v.startsWith("Outra – ") ? v.slice(8) : v.split(" – ")[0];
 const palavras = t => (t.trim().match(/\S+/g) || []).length;
 
 /* ---------- Cadastro ---------- */
@@ -251,6 +255,12 @@ async function carregaNomes(){
     if (!n.length) s.options[0].textContent = "Nenhum escritor cadastrado ainda";
   }catch(e){ s.options[0].textContent = "Não foi possível carregar a lista. Recarregue a página."; }
 }
+const versaoSel = () => (document.querySelector("input[name=versao]:checked") || {}).value || "";
+const versao = () => { const s = versaoSel(); return s === "outra" ? ($("#d-outra").value.trim() ? "Outra – " + $("#d-outra").value.trim() : "") : s; };
+$$("input[name=versao]").forEach(r => r.addEventListener("change", () => {
+  const outra = versaoSel() === "outra"; $("#caixa-outra").classList.toggle("hide", !outra); if (outra) $("#d-outra").focus();
+  marca($("#campo-versao"), "");
+}));
 const rasc = ["d-tit", "d-ref", "d-txt", "d-ora"];
 const r0 = ls.get("imersao_rascunho", {}); rasc.forEach(id => { if (r0[id]) $("#" + id).value = r0[id]; });
 const fmt = n => n.toLocaleString("pt-BR");
@@ -273,16 +283,17 @@ $("#f-dev").addEventListener("submit", async ev => {
     ["d-tit", !v("d-tit") ? "Informe o título." : ""],
     ["d-ref", !v("d-ref") ? "Escreva o texto bíblico com a referência." : ""],
     ["d-txt", palavras(v("d-txt")) < 30 ? "O texto parece curto demais. Escreva o devocional completo." : ""],
-    ["d-ora", !v("d-ora") ? "Escreva a oração final." : ""]
+    ["d-ora", !v("d-ora") ? "Escreva a oração final." : ""],
+    ["campo-versao", !versao() ? (versaoSel() === "outra" ? "Escreva qual versão você usou." : "Marque a versão bíblica utilizada.") : ""]
   ];
   regras.forEach(([id, m]) => marca(f(id), m));
-  const primeiro = regras.find(r => r[1]); if (primeiro){ f(primeiro[0]).focus(); return; }
+  const primeiro = regras.find(r => r[1]); if (primeiro){ const el = f(primeiro[0]); el.focus(); el.scrollIntoView({ block: "center", behavior: "smooth" }); return; }
   const bt = ev.target.querySelector("[type=submit]"); bt.disabled = true; $("#dev-aviso").classList.add("hide");
   try{
-    await dados.addDevocional({ escritor_id: v("d-esc"), titulo: v("d-tit"), referencia: v("d-ref"), texto: f("d-txt").value.trim(), oracao: f("d-ora").value.trim() });
+    await dados.addDevocional({ escritor_id: v("d-esc"), titulo: v("d-tit"), referencia: juntaRef(v("d-ref"), versao()), texto: f("d-txt").value.trim(), oracao: f("d-ora").value.trim() });
     ls.set("imersao_meu", v("d-esc")); ls.del("imersao_rascunho");
     $("#ok-tit").textContent = v("d-tit");
-    rasc.forEach(id => f(id).value = ""); conta();
+    rasc.forEach(id => f(id).value = ""); conta(); $$('input[name=versao]').forEach(r => r.checked = false); f("d-outra").value = ""; $("#caixa-outra").classList.add("hide");
     mostra("dev-ok");
   }catch(e){
     const a = $("#dev-aviso"); a.classList.remove("hide");
@@ -340,7 +351,7 @@ function renderDev(){
   $("#lista-dev").innerHTML = !l.length ? `<div class="vazio">${BASE.dev.length ? "Nenhum devocional encontrado com esses filtros." : "Nenhum devocional recebido ainda. Assim que os escritores enviarem, eles aparecem aqui."}</div>` :
     l.map(d => `<article class="dev">
       <div class="dev-top"><div><h3>${esc(d.titulo)}</h3>
-        <div class="ref">${esc(d.referencia)}</div><div class="meta">${esc(nomeDe(d.escritor_id))} · enviado em ${esc(quando(d.created_at))} · texto: ${fmt((d.texto || "").length)} caracteres · oração: ${fmt((d.oracao || "").length)}${d.ordem ? " · ordem no livro: " + esc(d.ordem) : ""}</div></div>
+        <div class="ref">${esc(separaRef(d.referencia).ref)}</div>${separaRef(d.referencia).ver ? `<span class="versao">${esc(separaRef(d.referencia).ver)}</span>` : ""}<div class="meta">${esc(nomeDe(d.escritor_id))} · enviado em ${esc(quando(d.created_at))} · texto: ${fmt((d.texto || "").length)} caracteres · oração: ${fmt((d.oracao || "").length)}${d.ordem ? " · ordem no livro: " + esc(d.ordem) : ""}</div></div>
         <span class="etq ${esc(d.status)}">${esc(ST[d.status] || d.status)}</span></div>
       <details><summary>Ler devocional completo</summary><div class="corpo">${esc(d.texto)}</div><div class="oracao">${esc(d.oracao)}</div></details>
       <div class="bts">
@@ -409,7 +420,7 @@ $("#b-livro").addEventListener("click", () => {
   const html = `<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" xmlns="http://www.w3.org/TR/REC-html40"><head><meta charset="utf-8"><title>Livro Imersão</title>
 <style>body{font-family:Georgia,serif;font-size:12pt;line-height:1.5}h1{font-size:30pt;text-align:center;color:#064352;margin-top:200pt}h2{font-size:20pt;color:#064352;margin:0 0 4pt}.ref{font-style:italic;color:#086477;font-size:11.5pt;border-left:3pt solid #D9C5A0;padding-left:8pt}.aut{font-family:Arial;color:#555;font-size:10pt;margin-bottom:14pt}.ora{font-style:italic;background:#F8F5ED;padding:8pt}.dia{font-family:Arial;font-size:10pt;letter-spacing:2pt;color:#398DAB}</style></head><body>
 <h1>Livro Imersão</h1><p style="text-align:center;font-style:italic">Um mergulho diário nas profundezas da Palavra de Deus</p>
-${l.map((d, i) => `<br clear="all" style="page-break-before:always"><p class="dia">DIA ${i + 1}</p><h2>${esc(d.titulo)}</h2><p class="ref">${esc(d.referencia)}</p><p class="aut">Por ${esc(nomeDe(d.escritor_id))}</p>${par(d.texto)}<p><b>Oração</b></p><div class="ora">${par(d.oracao)}</div>`).join("")}
+${l.map((d, i) => `<br clear="all" style="page-break-before:always"><p class="dia">DIA ${i + 1}</p><h2>${esc(d.titulo)}</h2><p class="ref">${esc(separaRef(d.referencia).ref)}${separaRef(d.referencia).ver ? " <span style=\"font-style:normal;font-size:9pt;color:#555\">(" + esc(abrevVer(separaRef(d.referencia).ver)) + ")</span>" : ""}</p><p class="aut">Por ${esc(nomeDe(d.escritor_id))}</p>${par(d.texto)}<p><b>Oração</b></p><div class="ora">${par(d.oracao)}</div>`).join("")}
 </body></html>`;
   baixa("Livro-Imersao-devocionais.doc", "﻿" + html, "application/msword");
 });

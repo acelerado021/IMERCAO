@@ -177,6 +177,15 @@ select option:disabled,select option[value=""]{color:var(--espuma)}
 .contador.ok .barra i{background:#7fd8a8}.contador.ok .st{color:#9fe0c4}
 .contador.acima .barra i{background:var(--areia)}.contador.acima .st{color:var(--areia)}
 @media(max-width:600px){.contador{flex-wrap:wrap}.contador .barra{flex-basis:100%}}
+.rot{display:block;font-weight:700;font-size:15px;margin-bottom:8px;color:var(--perola)}.rot i{color:var(--areia);font-style:normal;margin-left:3px}
+.opcs{display:grid;gap:8px}
+.campo label.opc,.opc{display:flex;margin:0;font-weight:500;align-items:center;gap:12px;background:rgba(248,245,237,.08);border:1px solid rgba(211,231,237,.25);border-radius:12px;padding:11px 14px;cursor:pointer;min-height:46px;font-size:15px;color:var(--espuma);transition:background .15s,border-color .15s}
+.opc:hover{background:rgba(248,245,237,.14)}
+.opc input{width:20px;height:20px;accent-color:var(--areia);flex:none;margin:0}
+.opc b{color:var(--perola)}
+.opc:has(input:checked){background:rgba(217,197,160,.18);border-color:var(--areia);color:var(--perola)}
+.campo.erro .opcs .opc{border-color:var(--erro)}
+.dev .versao{display:inline-block;font-size:12px;font-weight:700;background:#e6eef1;color:var(--fundo);border-radius:999px;padding:3px 10px;margin:0 0 6px 15px}
 .sep{border:0;border-top:1px solid rgba(211,231,237,.25);margin:8px 0 18px}
 .termo{display:flex;align-items:center;gap:12px;font-size:15px;color:var(--espuma);margin-bottom:22px}
 .termo input{width:24px;height:24px;accent-color:var(--areia);flex:none}
@@ -261,6 +270,18 @@ select option:disabled,select option[value=""]{color:var(--espuma)}
       <div class="caixa"><svg class="i" viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16zM13.5 6.5l4 4"/></svg><input id="d-tit" placeholder="Digite o título do seu devocional" maxlength="120" required></div><div class="msg-erro"></div></div>
     <div class="campo"><label for="d-ref">Texto bíblico com referência<i>*</i></label>
       <div class="caixa"><svg class="i" viewBox="0 0 24 24"><path d="M2 5.5C4.8 4 8.6 4 12 6.2 15.4 4 19.2 4 22 5.5V19c-2.8-1.4-6.6-1.4-10 .8-3.4-2.2-7.2-2.2-10-.8z"/><path d="M12 6.2v13.6"/></svg><textarea id="d-ref" class="biblia" placeholder="Ex.: “O Senhor é meu pastor, nada me faltará”. (Salmo 23.1)" required></textarea></div><div class="msg-erro"></div></div>
+    <div class="campo" id="campo-versao"><span class="rot" id="rot-versao">Versão bíblica utilizada<i>*</i></span>
+      <div class="opcs" role="radiogroup" aria-labelledby="rot-versao">
+        <label class="opc"><input type="radio" name="versao" value="NVI – Nova Versão Internacional"><span><b>NVI</b> – Nova Versão Internacional</span></label>
+        <label class="opc"><input type="radio" name="versao" value="NVT – Nova Versão Transformadora"><span><b>NVT</b> – Nova Versão Transformadora</span></label>
+        <label class="opc"><input type="radio" name="versao" value="NAA – Nova Almeida Atualizada"><span><b>NAA</b> – Nova Almeida Atualizada</span></label>
+        <label class="opc"><input type="radio" name="versao" value="ARA – Almeida Revista e Atualizada"><span><b>ARA</b> – Almeida Revista e Atualizada</span></label>
+        <label class="opc"><input type="radio" name="versao" value="NTLH – Nova Tradução na Linguagem de Hoje"><span><b>NTLH</b> – Nova Tradução na Linguagem de Hoje</span></label>
+        <label class="opc"><input type="radio" name="versao" value="ACF – Almeida Corrigida Fiel"><span><b>ACF</b> – Almeida Corrigida Fiel</span></label>
+        <label class="opc"><input type="radio" name="versao" value="outra"><span>Outra versão</span></label>
+      </div>
+      <div class="caixa hide" id="caixa-outra" style="margin-top:10px"><input id="d-outra" placeholder="Qual versão? Ex.: King James Atualizada" maxlength="60"></div>
+      <div class="msg-erro"></div></div>
     <div class="campo"><label for="d-txt">Texto do devocional<i>*</i> <small class="meta-c">de 2.000 a 2.300 caracteres (em média)</small></label>
       <div class="caixa"><svg class="i" viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6zM14 3v5h5M9 12h7M9 16h7"/></svg><textarea id="d-txt" placeholder="Digite ou cole aqui o texto do seu devocional..." required></textarea></div>
       <div class="msg-erro"></div><div class="contador" id="cont-txt"><div class="barra"><i></i></div><span class="num-ct">0 caracteres</span><span class="st"></span></div><div class="dica"><span>O texto pode ser colado direto do Word ou do celular.</span></div></div>
