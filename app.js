@@ -92,6 +92,11 @@ const dados = {
     const c = await carregaSB(); const { error } = await c.auth.updateUser({ password: nova });
     if (error) throw new Error(/different|same/i.test(error.message) ? "A nova senha precisa ser diferente da atual." : /weak|short|at least/i.test(error.message) ? "Senha fraca. Use pelo menos 8 caracteres." : "Não foi possível trocar a senha. Tente de novo.");
   },
+  async totalDevocionais(){
+    if (!USA_SB) return demo.dev().length;
+    const c = await carregaSB(); const { data, error } = await c.rpc("total_devocionais");
+    if (error) throw error; return Number(data) || 0;
+  },
   async sair(){
     if (!USA_SB){ try{ sessionStorage.removeItem("imersao_adm"); }catch(e){} return; }
     const c = await carregaSB(); await c.auth.signOut();
@@ -134,7 +139,7 @@ let rafY = 0;
 addEventListener("scroll", () => { if (rafY) return; rafY = requestAnimationFrame(() => { document.documentElement.style.setProperty("--y", Math.min(scrollY, 900)); rafY = 0; }); }, { passive: true });
 
 /* ---------- Navegação ---------- */
-const VIEWS = ["inicio", "orientacoes", "cadastro", "cad-ok", "devocional", "dev-ok", "login", "painel"];
+const VIEWS = ["inicio", "orientacoes", "contador", "cadastro", "cad-ok", "devocional", "dev-ok", "login", "painel"];
 function mostra(v){
   VIEWS.forEach(n => $("#v-" + n).classList.toggle("hide", n !== v));
   $("#topo").classList.toggle("com-logo", v === "painel");
@@ -146,6 +151,7 @@ async function rota(){
   const h = (location.hash || "#inicio").slice(1);
   if (h === "cadastro"){ mostra("cadastro"); return; }
   if (h === "orientacoes"){ mostra("orientacoes"); return; }
+  if (h === "contador"){ mostra("contador"); iniciaContador(); return; }
   if (h === "devocional"){ mostra("devocional"); carregaNomes(); return; }
   if (h === "painel"){ mostra((await dados.ehAdmin().catch(() => false)) ? "painel" : "login"); if (!$("#v-painel").classList.contains("hide")) carregaPainel(); return; }
   mostra("inicio");
@@ -323,6 +329,37 @@ $("#f-senha").addEventListener("submit", async ev => {
   finally{ bt.disabled = false; }
 });
 $("#sair").addEventListener("click", async () => { await dados.sair(); location.hash = "#inicio"; });
+
+/* ---------- Contador ---------- */
+const META = Number(CFG.META_DEVOCIONAIS) || 366;
+let contAtual = -1, contT = null;
+["#cont-meta", "#cont-meta2"].forEach(s => $(s).textContent = META.toLocaleString("pt-BR"));
+$("#cont-bar").setAttribute("aria-valuemax", META);
+function animaNum(de, ate){
+  const el = $("#cont-n"), t0 = performance.now(), dur = 900;
+  const passo = t => { const p = Math.min(1, (t - t0) / dur), v = Math.round(de + (ate - de) * (1 - Math.pow(1 - p, 3))); el.textContent = v.toLocaleString("pt-BR"); if (p < 1) requestAnimationFrame(passo); };
+  requestAnimationFrame(passo);
+}
+async function atualizaContador(){
+  try{
+    const n = await dados.totalDevocionais();
+    if (n !== contAtual){
+      const pct = Math.min(100, n / META * 100);
+      animaNum(Math.max(0, contAtual), n);
+      if (contAtual >= 0 && n > contAtual){ const c = $("#cont-card"); c.classList.remove("bump"); void c.offsetWidth; c.classList.add("bump"); }
+      contAtual = n;
+      $("#cont-bar i").style.width = pct + "%"; $("#cont-bar").setAttribute("aria-valuenow", n);
+      $("#cont-pct").textContent = (pct < 10 && pct > 0 ? pct.toFixed(1).replace(".", ",") : Math.round(pct)) + "%";
+      $("#cont-falta").textContent = Math.max(0, META - n).toLocaleString("pt-BR");
+      if (n >= META) $("#cont-falta").parentElement.textContent = "Meta alcançada! Glória a Deus!";
+    }
+    $("#cont-vivo").textContent = "Atualizando em tempo real";
+  }catch(e){ $("#cont-vivo").textContent = "Não foi possível atualizar agora. Tentando de novo…"; }
+}
+function iniciaContador(){
+  atualizaContador(); clearInterval(contT);
+  contT = setInterval(() => { if (location.hash !== "#contador") { clearInterval(contT); return; } if (!document.hidden) atualizaContador(); }, 10000);
+}
 
 /* ---------- Painel ---------- */
 let BASE = { esc: [], dev: [] };

@@ -69,3 +69,10 @@ grant execute on function public.is_admin() to anon, authenticated;
 -- DEPOIS de criar o usuário do organizador em Authentication → Users,
 -- troque o e-mail abaixo e rode esta linha:
 -- insert into public.admins (user_id) select id from auth.users where email = 'email-do-organizador@exemplo.com';
+
+-- Contador público de devocionais (só o total, sem conteúdo)
+create or replace function public.total_devocionais() returns integer
+language sql stable security definer set search_path = public as $$
+  select count(*)::int from public.devocionais;
+$$;
+grant execute on function public.total_devocionais() to anon, authenticated;

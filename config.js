@@ -5,5 +5,6 @@
 window.IMERSAO_CONFIG = {
   SUPABASE_URL: "https://pmxnmuwpgpgyambadeae.supabase.co",
   SUPABASE_ANON_KEY: "sb_publishable_Gtx2ZM4XXAKq0kotVXC1Bw_RFgFRXes",
+  META_DEVOCIONAIS: 366,
   PRAZO: "2026-12-18T23:59:59-03:00"
 };
