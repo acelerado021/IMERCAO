@@ -277,6 +277,8 @@ function contador(id, campo, min, max){
   el.classList.toggle("ok", n >= min && n <= max); el.classList.toggle("acima", n > max);
   el.querySelector(".st").textContent = !n ? `meta: ${fmt(min)} a ${fmt(max)}` : n < min ? `faltam ~${fmt(min - n)} para a média` : n <= max ? "dentro da média ✓" : `${fmt(n - max)} acima da média`;
 }
+const cresce = el => { const min = Math.min(innerHeight * 0.65, 560); el.style.height = "auto"; el.style.height = Math.max(min, Math.min(el.scrollHeight + 4, 1400)) + "px"; };
+["#d-txt"].forEach(s => { const el = $(s); el.addEventListener("input", () => cresce(el)); requestAnimationFrame(() => cresce(el)); });
 const conta = () => { contador("#cont-txt", "#d-txt", 2000, 2300); contador("#cont-ora", "#d-ora", 200, 250); };
 conta();
 let rT; $("#f-dev").addEventListener("input", () => { conta(); clearTimeout(rT); rT = setTimeout(() => { const o = {}; rasc.forEach(id => o[id] = $("#" + id).value); ls.set("imersao_rascunho", o); }, 600); });
@@ -340,7 +342,13 @@ function animaNum(de, ate){
   const passo = t => { const p = Math.min(1, (t - t0) / dur), v = Math.round(de + (ate - de) * (1 - Math.pow(1 - p, 3))); el.textContent = v.toLocaleString("pt-BR"); if (p < 1) requestAnimationFrame(passo); };
   requestAnimationFrame(passo);
 }
+function diasPrazo(){
+  const d = Math.ceil((PRAZO - new Date()) / 864e5);
+  $("#cs-dias").textContent = Math.max(0, d);
+  $("#cs-dias-l").textContent = d <= 0 ? "prazo encerrado" : d === 1 ? "último dia!" : "dias para o prazo";
+}
 async function atualizaContador(){
+  diasPrazo();
   try{
     const n = await dados.totalDevocionais();
     if (n !== contAtual){
@@ -351,6 +359,8 @@ async function atualizaContador(){
       $("#cont-bar i").style.width = pct + "%"; $("#cont-bar").setAttribute("aria-valuenow", n);
       $("#cont-pct").textContent = (pct < 10 && pct > 0 ? pct.toFixed(1).replace(".", ",") : Math.round(pct)) + "%";
       $("#cont-falta").textContent = Math.max(0, META - n).toLocaleString("pt-BR");
+      $("#cs-env").textContent = n.toLocaleString("pt-BR");
+      $("#cs-falta").textContent = Math.max(0, META - n).toLocaleString("pt-BR");
       if (n >= META) $("#cont-falta").parentElement.textContent = "Meta alcançada! Glória a Deus!";
     }
     $("#cont-vivo").textContent = "Atualizando em tempo real";
