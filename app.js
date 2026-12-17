@@ -391,15 +391,33 @@ async function carregaPainel(){
   fe.value = at;
   renderDev(); renderEsc(); revela($("#v-painel"));
 }
+const MESES = ["janeiro","fevereiro","março","abril","maio","junho","julho","agosto","setembro","outubro","novembro","dezembro"];
+const DIM = [31,29,31,30,31,30,31,31,30,31,30,31];
+const paraDia = (d, m) => DIM.slice(0, m - 1).reduce((s, x) => s + x, 0) + d;
+const deDia = n => { let m = 0; while (m < 12 && n > DIM[m]){ n -= DIM[m]; m++; } return [n, m + 1]; };
+const nomeDia = n => { if (!n || n < 1 || n > 366) return ""; const [d, m] = deDia(n); return (d === 1 ? "1º" : d) + " de " + MESES[m - 1]; };
+const optsDia = (sel, max) => '<option value="">Dia</option>' + Array.from({ length: max || 31 }, (_, i) => `<option value="${i + 1}"${i + 1 === sel ? " selected" : ""}>${i + 1}</option>`).join("");
+const optsMes = sel => '<option value="">Mês</option>' + MESES.map((m, i) => `<option value="${i + 1}"${i + 1 === sel ? " selected" : ""}>${m[0].toUpperCase() + m.slice(1)}</option>`).join("");
+const ocupante = (n, id) => BASE.dev.find(x => x.ordem === n && x.id !== id);
 function renderDev(){
   const q = $("#f-busca").value.trim().toLowerCase(), fe = $("#f-esc").value, fs = $("#f-st").value;
-  const l = BASE.dev.filter(d => (!fe || d.escritor_id === fe) && (!fs || d.status === fs) &&
-    (!q || [d.titulo, d.referencia, d.texto, nomeDe(d.escritor_id)].join(" ").toLowerCase().includes(q)));
+  const fd = $("#f-dia").value, fo = $("#f-ord").value;
+  let l = BASE.dev.filter(d => (!fe || d.escritor_id === fe) && (!fs || d.status === fs) && (!fd || (fd === "sem" ? !d.ordem : !!d.ordem)) &&
+    (!q || [d.titulo, d.referencia, d.texto, nomeDe(d.escritor_id), nomeDia(d.ordem)].join(" ").toLowerCase().includes(q)));
+  if (fo === "dia") l = ordenaLivro(l);
+  const ocup = new Set(BASE.dev.filter(d => d.ordem).map(d => d.ordem)).size;
+  $("#dias-ocup").innerHTML = `<b>${ocup}</b> de 366 dias do livro já têm devocional · <b>${BASE.dev.filter(d => !d.ordem).length}</b> devocionais sem dia definido`;
   $("#lista-dev").innerHTML = !l.length ? `<div class="vazio">${BASE.dev.length ? "Nenhum devocional encontrado com esses filtros." : "Nenhum devocional recebido ainda. Assim que os escritores enviarem, eles aparecem aqui."}</div>` :
     l.map(d => `<article class="dev">
-      <div class="dev-top"><div><h3>${esc(d.titulo)}</h3>
-        <div class="ref">${esc(separaRef(d.referencia).ref)}</div>${separaRef(d.referencia).ver ? `<span class="versao">${esc(separaRef(d.referencia).ver)}</span>` : ""}<div class="meta">${esc(nomeDe(d.escritor_id))} · enviado em ${esc(quando(d.created_at))} · texto: ${fmt((d.texto || "").length)} caracteres · oração: ${fmt((d.oracao || "").length)}${d.ordem ? " · ordem no livro: " + esc(d.ordem) : ""}</div></div>
+      <div class="dev-top"><div>${d.ordem ? `<span class="data-etq">${esc(nomeDia(d.ordem))}</span>` : ""}<h3>${esc(d.titulo)}</h3>
+        <div class="ref">${esc(separaRef(d.referencia).ref)}</div>${separaRef(d.referencia).ver ? `<span class="versao">${esc(separaRef(d.referencia).ver)}</span>` : ""}<div class="meta">${esc(nomeDe(d.escritor_id))} · enviado em ${esc(quando(d.created_at))} · texto: ${fmt((d.texto || "").length)} caracteres · oração: ${fmt((d.oracao || "").length)}</div></div>
         <span class="etq ${esc(d.status)}">${esc(ST[d.status] || d.status)}</span></div>
+      ${(() => { const [dd, mm] = d.ordem ? deDia(d.ordem) : [0, 0]; const oc = d.ordem && ocupante(d.ordem, d.id);
+        return `<div class="dia-livro" data-dia-id="${esc(d.id)}">Dia no livro:
+        <select data-dd aria-label="Dia">${optsDia(dd, mm ? DIM[mm - 1] : 31)}</select>
+        <select data-mm aria-label="Mês">${optsMes(mm)}</select>
+        ${d.ordem ? `<button class="mb" data-ac="semdia" data-id="${esc(d.id)}" type="button">Tirar dia</button>` : ""}
+        ${oc ? `<span class="aviso-dia">Atenção: “${esc(oc.titulo)}” também está em ${esc(nomeDia(d.ordem))}.</span>` : ""}</div>`; })()}
       <details><summary>Ler devocional completo</summary><div class="corpo">${esc(d.texto)}</div><div class="oracao">${esc(d.oracao)}</div></details>
       <div class="bts">
         ${d.status !== "aprovado" ? `<button class="mb ap" data-ac="apr" data-id="${esc(d.id)}">Aprovar</button>` : ""}
@@ -415,7 +433,21 @@ function renderEsc(){
   $("#lista-esc").innerHTML = !l.length ? `<tr><td colspan="9" style="text-align:center;padding:30px">${BASE.esc.length ? "Nenhum escritor encontrado." : "Nenhum escritor cadastrado ainda."}</td></tr>` :
     l.map(e => `<tr><td><b>${esc(e.nome)}</b></td><td style="white-space:nowrap">${esc(e.cpf)}</td><td>${esc(dataBR(e.nascimento))}</td><td>${esc(e.email)}</td><td>${esc(e.endereco)}</td><td style="white-space:nowrap">${esc(e.cep)}</td><td class="n">${qt(e.id)}</td><td>${esc(quando(e.created_at))}</td><td><button class="mb perigo" data-ac="delesc" data-id="${esc(e.id)}">Excluir</button></td></tr>`).join("");
 }
-["#f-busca", "#f-esc", "#f-st"].forEach(s => $(s).addEventListener("input", renderDev));
+["#f-busca", "#f-esc", "#f-st", "#f-dia", "#f-ord"].forEach(s => $(s).addEventListener("input", renderDev));
+$("#lista-dev").addEventListener("change", async ev => {
+  const box = ev.target.closest(".dia-livro"); if (!box) return;
+  const dSel = box.querySelector("[data-dd]"), mSel = box.querySelector("[data-mm]");
+  const m = +mSel.value, max = m ? DIM[m - 1] : 31;
+  if (ev.target === mSel){ const cur = +dSel.value; dSel.innerHTML = optsDia(cur > max ? 0 : cur, max); }
+  const d = +dSel.value; if (!d || !m) return;
+  const n = paraDia(d, m), id = box.dataset.diaId, oc = ocupante(n, id);
+  try{
+    await dados.updDev(id, { ordem: n });
+    const x = BASE.dev.find(z => z.id === id); if (x) x.ordem = n;
+    toast(oc ? `Salvo em ${nomeDia(n)}. Atenção: “${oc.titulo}” também está nesse dia.` : `Salvo em ${nomeDia(n)}.`);
+    renderDev();
+  }catch(e){ toast("Não foi possível salvar o dia. Tente de novo."); }
+});
 $("#f-busca-esc").addEventListener("input", renderEsc);
 $$(".abas button").forEach(b => b.addEventListener("click", () => {
   $$(".abas button").forEach(x => { x.setAttribute("aria-selected", x === b); $("#" + x.dataset.aba).classList.toggle("hide", x !== b); });
@@ -432,9 +464,10 @@ $("#v-painel").addEventListener("click", async ev => {
   const d = BASE.dev.find(x => x.id === id);
   try{
     if (ac === "apr"){ await dados.updDev(id, { status: "aprovado" }); toast("Devocional aprovado."); }
+    else if (ac === "semdia"){ await dados.updDev(id, { ordem: null }); toast("Dia removido."); }
     else if (ac === "rev"){ await dados.updDev(id, { status: "revisar" }); toast("Marcado para revisar."); }
     else if (ac === "ed" && d){
-      editId = id; $("#e-tit").value = d.titulo || ""; $("#e-ref").value = d.referencia || ""; $("#e-ord").value = d.ordem || "";
+      editId = id; $("#e-tit").value = d.titulo || ""; $("#e-ref").value = d.referencia || ""; { const [dd, mm] = d.ordem ? deDia(d.ordem) : [0, 0]; $("#e-dia").innerHTML = optsDia(dd, 31); $("#e-mes").innerHTML = optsMes(mm); }
       $("#e-txt").value = d.texto || ""; $("#e-ora").value = d.oracao || ""; $("#e-st").value = d.status || "recebido"; dEd.showModal(); return;
     }
     else if (ac === "del" && d){ confirma("Excluir devocional?", `“${d.titulo}”, de ${nomeDe(d.escritor_id)}, será apagado de vez.`, () => dados.delDev(id)); return; }
@@ -443,9 +476,11 @@ $("#v-painel").addEventListener("click", async ev => {
   }catch(e){ toast("Não foi possível salvar. Tente de novo."); }
 });
 $("#salvar-ed").addEventListener("click", async () => {
-  const o = $("#e-ord").value;
+  const ed = +$("#e-dia").value, em = +$("#e-mes").value;
+  if ((ed && !em) || (!ed && em) || (em && ed > DIM[em - 1])){ toast("Escolha um dia e mês válidos, ou deixe os dois em branco."); return; }
+  const o = ed && em ? paraDia(ed, em) : null;
   try{
-    await dados.updDev(editId, { titulo: $("#e-tit").value.trim(), referencia: $("#e-ref").value.trim(), ordem: o ? parseInt(o, 10) : null,
+    await dados.updDev(editId, { titulo: $("#e-tit").value.trim(), referencia: $("#e-ref").value.trim(), ordem: o,
       texto: $("#e-txt").value.trim(), oracao: $("#e-ora").value.trim(), status: $("#e-st").value });
     dEd.close(); toast("Alterações salvas."); carregaPainel();
   }catch(e){ toast("Não foi possível salvar. Tente de novo."); }
@@ -467,7 +502,7 @@ $("#b-livro").addEventListener("click", () => {
   const html = `<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" xmlns="http://www.w3.org/TR/REC-html40"><head><meta charset="utf-8"><title>Livro Imersão</title>
 <style>body{font-family:Georgia,serif;font-size:12pt;line-height:1.5}h1{font-size:30pt;text-align:center;color:#064352;margin-top:200pt}h2{font-size:20pt;color:#064352;margin:0 0 4pt}.ref{font-style:italic;color:#086477;font-size:11.5pt;border-left:3pt solid #D9C5A0;padding-left:8pt}.aut{font-family:Arial;color:#555;font-size:10pt;margin-bottom:14pt}.ora{font-style:italic;background:#F8F5ED;padding:8pt}.dia{font-family:Arial;font-size:10pt;letter-spacing:2pt;color:#398DAB}</style></head><body>
 <h1>Livro Imersão</h1><p style="text-align:center;font-style:italic">Um mergulho diário nas profundezas da Palavra de Deus</p>
-${l.map((d, i) => `<br clear="all" style="page-break-before:always"><p class="dia">DIA ${i + 1}</p><h2>${esc(d.titulo)}</h2><p class="ref">${esc(separaRef(d.referencia).ref)}${separaRef(d.referencia).ver ? " <span style=\"font-style:normal;font-size:9pt;color:#555\">(" + esc(abrevVer(separaRef(d.referencia).ver)) + ")</span>" : ""}</p><p class="aut">Por ${esc(nomeDe(d.escritor_id))}</p>${par(d.texto)}<p><b>Oração</b></p><div class="ora">${par(d.oracao)}</div>`).join("")}
+${l.map((d, i) => `<br clear="all" style="page-break-before:always"><p class="dia">${d.ordem ? esc(nomeDia(d.ordem).toUpperCase()) : "SEM DIA DEFINIDO"}</p><h2>${esc(d.titulo)}</h2><p class="ref">${esc(separaRef(d.referencia).ref)}${separaRef(d.referencia).ver ? " <span style=\"font-style:normal;font-size:9pt;color:#555\">(" + esc(abrevVer(separaRef(d.referencia).ver)) + ")</span>" : ""}</p><p class="aut">Por ${esc(nomeDe(d.escritor_id))}</p>${par(d.texto)}<p><b>Oração</b></p><div class="ora">${par(d.oracao)}</div>`).join("")}
 </body></html>`;
   baixa("Livro-Imersao-devocionais.doc", "﻿" + html, "application/msword");
 });

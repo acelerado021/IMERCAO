@@ -234,6 +234,13 @@ select option:disabled,select option[value=""]{color:var(--espuma)}
 .opc b{color:var(--perola)}
 .opc:has(input:checked){background:rgba(217,197,160,.18);border-color:var(--areia);color:var(--perola)}
 .campo.erro .opcs .opc{border-color:var(--erro)}
+.dia-livro{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:12px;padding:10px 12px;background:#efe9dc;border-radius:12px;font-size:14px;font-weight:600;color:var(--fundo)}
+.dia-livro select{border:1px solid #b9cdd4;background:#fff;color:var(--abismo);border-radius:9px;padding:8px 10px;font-size:15px;min-height:40px}
+.dia-livro .aviso-dia{font-weight:600;font-size:13px;color:#9b2c1d;flex-basis:100%}
+.dia-livro .ok-dia{font-weight:600;font-size:13px;color:#0f5132}
+.data-etq{display:inline-block;background:var(--fundo);color:var(--perola);font-size:12px;font-weight:700;border-radius:999px;padding:4px 12px;margin-bottom:6px}
+.dias-ocup{color:var(--espuma);font-size:14px;margin:0 0 12px}.dias-ocup b{color:var(--areia)}
+.dia-sel{display:grid;grid-template-columns:minmax(0,.6fr) minmax(0,1fr);gap:10px}
 .dev .versao{display:inline-block;font-size:12px;font-weight:700;background:#e6eef1;color:var(--fundo);border-radius:999px;padding:3px 10px;margin:0 0 6px 15px}
 .sep{border:0;border-top:1px solid rgba(211,231,237,.25);margin:8px 0 18px}
 .termo{display:flex;align-items:center;gap:12px;font-size:15px;color:var(--espuma);margin-bottom:22px}
@@ -431,7 +438,10 @@ td.n{text-align:right;white-space:nowrap}
       <input id="f-busca" type="search" placeholder="Buscar por título, texto bíblico ou devocional">
       <select id="f-esc"><option value="">Todos os escritores</option></select>
       <select id="f-st"><option value="">Todos os status</option><option value="recebido">Recebido</option><option value="aprovado">Aprovado</option><option value="revisar">Revisar</option></select>
+      <select id="f-dia"><option value="">Com e sem dia</option><option value="sem">Sem dia definido</option><option value="com">Com dia definido</option></select>
+      <select id="f-ord"><option value="rec">Mais recentes primeiro</option><option value="dia">Ordem do livro (1º jan → 31 dez)</option></select>
     </div>
+    <p class="dias-ocup" id="dias-ocup"></p>
     <div id="lista-dev"></div>
   </div>
 
@@ -442,7 +452,7 @@ td.n{text-align:right;white-space:nowrap}
 
   <div id="a-exp" class="hide">
     <div class="exp">
-      <div class="carta"><h2>Baixar o livro</h2><p>Gera um arquivo do Word com os devocionais na ordem definida, cada um com título, referência, texto, oração e autor, pronto para a diagramação.</p>
+      <div class="carta"><h2>Baixar o livro</h2><p>Gera um arquivo do Word com os devocionais na ordem definida, um por página, na ordem dos dias (1º de janeiro a 31 de dezembro), cada um com a data, título, texto bíblico, devocional, oração e autor. Os que ainda não têm dia vão para o final.</p>
         <label class="termo" style="margin-bottom:14px"><input type="checkbox" id="so-apr" checked> Somente devocionais aprovados</label>
         <button class="btn areia" id="b-livro" type="button">Baixar livro (.doc)</button></div>
       <div class="carta"><h2>Lista de escritores</h2><p>Planilha com todos os dados de cadastro dos escritores (nome, CPF, nascimento, e-mail, endereço e CEP).</p>
@@ -548,7 +558,7 @@ dialog::backdrop{background:rgba(3,38,51,.75);backdrop-filter:blur(3px)}
   <div class="campo"><label for="e-tit">Título</label><div class="caixa"><input id="e-tit" maxlength="120"></div></div>
   <div class="duas">
     <div class="campo"><label for="e-ref">Texto bíblico com referência</label><div class="caixa"><textarea id="e-ref" class="curta"></textarea></div></div>
-    <div class="campo"><label for="e-ord">Ordem no livro</label><div class="caixa"><input id="e-ord" type="number" min="1" placeholder="Ex.: 1"></div></div>
+    <div class="campo"><label for="e-dia">Dia no livro</label><div class="dia-sel"><div class="caixa"><select id="e-dia"></select></div><div class="caixa"><select id="e-mes"></select></div></div></div>
   </div>
   <div class="campo"><label for="e-txt">Texto</label><div class="caixa"><textarea id="e-txt"></textarea></div></div>
   <div class="campo"><label for="e-ora">Oração final</label><div class="caixa"><textarea id="e-ora" class="curta"></textarea></div></div>
