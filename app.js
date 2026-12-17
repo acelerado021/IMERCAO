@@ -467,7 +467,7 @@ $("#v-painel").addEventListener("click", async ev => {
     else if (ac === "semdia"){ await dados.updDev(id, { ordem: null }); toast("Dia removido."); }
     else if (ac === "rev"){ await dados.updDev(id, { status: "revisar" }); toast("Marcado para revisar."); }
     else if (ac === "ed" && d){
-      editId = id; $("#e-tit").value = d.titulo || ""; $("#e-ref").value = d.referencia || ""; { const [dd, mm] = d.ordem ? deDia(d.ordem) : [0, 0]; $("#e-dia").innerHTML = optsDia(dd, 31); $("#e-mes").innerHTML = optsMes(mm); }
+      editId = id; $("#e-tit").value = d.titulo || ""; $("#e-ref").value = d.referencia || ""; { const [dd, mm] = d.ordem ? deDia(d.ordem) : [0, 0]; $("#e-dia").innerHTML = optsDia(dd, mm ? DIM[mm - 1] : 31); $("#e-mes").innerHTML = optsMes(mm); }
       $("#e-txt").value = d.texto || ""; $("#e-ora").value = d.oracao || ""; $("#e-st").value = d.status || "recebido"; dEd.showModal(); return;
     }
     else if (ac === "del" && d){ confirma("Excluir devocional?", `“${d.titulo}”, de ${nomeDe(d.escritor_id)}, será apagado de vez.`, () => dados.delDev(id)); return; }
@@ -475,6 +475,7 @@ $("#v-painel").addEventListener("click", async ev => {
     carregaPainel();
   }catch(e){ toast("Não foi possível salvar. Tente de novo."); }
 });
+$("#e-mes").addEventListener("change", () => { const m = +$("#e-mes").value, max = m ? DIM[m - 1] : 31, cur = +$("#e-dia").value; $("#e-dia").innerHTML = optsDia(cur > max ? 0 : cur, max); });
 $("#salvar-ed").addEventListener("click", async () => {
   const ed = +$("#e-dia").value, em = +$("#e-mes").value;
   if ((ed && !em) || (!ed && em) || (em && ed > DIM[em - 1])){ toast("Escolha um dia e mês válidos, ou deixe os dois em branco."); return; }
