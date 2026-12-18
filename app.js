@@ -389,7 +389,7 @@ async function carregaPainel(){
   const fe = $("#f-esc"), at = fe.value;
   fe.innerHTML = '<option value="">Todos os escritores</option>' + BASE.esc.map(e => `<option value="${esc(e.id)}">${esc(e.nome)}</option>`).join("");
   fe.value = at;
-  renderDev(); renderEsc(); revela($("#v-painel"));
+  renderDev(); renderEsc(); renderCal(); revela($("#v-painel"));
 }
 const MESES = ["janeiro","fevereiro","março","abril","maio","junho","julho","agosto","setembro","outubro","novembro","dezembro"];
 const DIM = [31,29,31,30,31,30,31,31,30,31,30,31];
@@ -426,6 +426,25 @@ function renderDev(){
         <button class="mb perigo" data-ac="del" data-id="${esc(d.id)}">Excluir</button>
       </div></article>`).join("");
 }
+let calSel = 0;
+function renderCal(){
+  const por = {}; BASE.dev.forEach(d => { if (d.ordem >= 1 && d.ordem <= 366) (por[d.ordem] = por[d.ordem] || []).push(d); });
+  const cheios = Object.keys(por).length, rep = Object.values(por).filter(a => a.length > 1).length;
+  $("#cal-resumo").innerHTML = `<b>${cheios}</b> dias com devocional · <b>${366 - cheios}</b> dias ainda vazios` + (rep ? ` · <b>${rep}</b> ${rep > 1 ? "dias repetidos" : "dia repetido"}` : "");
+  let n = 0;
+  $("#cal-meses").innerHTML = MESES.map((nome, m) => {
+    let falta = 0;
+    const dias = Array.from({ length: DIM[m] }, (_, i) => { n++; const a = por[n] || []; if (!a.length) falta++;
+      const c = !a.length ? "r" : a.length > 1 ? "a" : "v";
+      return `<button type="button" class="${c}${n === calSel ? " sel" : ""}" data-cal="${n}" title="${esc(nomeDia(n))}${a.length ? ": " + esc(a.map(x => x.titulo).join(" / ")) : " — falta devocional"}">${i + 1}</button>`; }).join("");
+    return `<div class="cal-mes"><h3>${nome}<small>${falta ? "faltam " + falta : "completo ✓"}</small></h3><div class="cal-dias">${dias}</div></div>`;
+  }).join("");
+  if (calSel){ const a = por[calSel] || [];
+    $("#cal-det").innerHTML = `<b>${esc(nomeDia(calSel))}</b>: ` + (!a.length ? "ainda falta um devocional para este dia." :
+      (a.length > 1 ? "este dia tem mais de um devocional, escolha só um." : "") + "<ul>" + a.map(x => `<li><b>${esc(x.titulo)}</b> — ${esc(nomeDe(x.escritor_id))} (${esc(x.status)})</li>`).join("") + "</ul>"); }
+}
+$("#cal-meses").addEventListener("click", ev => { const b = ev.target.closest("[data-cal]"); if (!b) return; calSel = +b.dataset.cal; renderCal();
+  const a = BASE.dev.filter(d => d.ordem === calSel); toast(nomeDia(calSel) + ": " + (!a.length ? "falta devocional." : a.map(x => x.titulo).join(" / "))); });
 function renderEsc(){
   const q = $("#f-busca-esc").value.trim().toLowerCase();
   const l = BASE.esc.filter(e => !q || [e.nome, e.cpf, e.email].join(" ").toLowerCase().includes(q));
@@ -445,7 +464,7 @@ $("#lista-dev").addEventListener("change", async ev => {
     await dados.updDev(id, { ordem: n });
     const x = BASE.dev.find(z => z.id === id); if (x) x.ordem = n;
     toast(oc ? `Salvo em ${nomeDia(n)}. Atenção: “${oc.titulo}” também está nesse dia.` : `Salvo em ${nomeDia(n)}.`);
-    renderDev();
+    renderDev(); renderCal();
   }catch(e){ toast("Não foi possível salvar o dia. Tente de novo."); }
 });
 $("#f-busca-esc").addEventListener("input", renderEsc);

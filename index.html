@@ -399,6 +399,20 @@ td.n{text-align:right;white-space:nowrap}
 .exp{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
 .exp .carta h2{font-size:28px}
 .login{max-width:440px;margin:30px auto}
+.cal-resumo{color:var(--espuma);font-size:15px;margin:0 0 10px}.cal-resumo b{color:var(--areia)}
+.cal-leg{display:flex;flex-wrap:wrap;gap:8px 18px;font-size:13px;color:var(--espuma);margin-bottom:14px}
+.cal-leg span{display:inline-flex;align-items:center;gap:7px}.cal-leg i{width:14px;height:14px;border-radius:4px;display:inline-block}
+.cv{background:#2e9e63}.cr{background:#c0392b}.ca{background:#e0a526}
+.cal-meses{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px}
+.cal-mes{background:var(--perola);color:var(--abismo);border-radius:14px;padding:12px}
+.cal-mes h3{margin:0 0 8px;font-family:Montserrat,sans-serif;font-size:15px;font-weight:800;color:var(--fundo);display:flex;justify-content:space-between;align-items:baseline;text-transform:capitalize}
+.cal-mes h3 small{font-size:12px;font-weight:600;color:#45606a;text-transform:none}
+.cal-dias{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+.cal-dias button{border:0;border-radius:7px;min-height:32px;font-size:13px;font-weight:700;color:#fff;cursor:pointer;padding:0;font-variant-numeric:tabular-nums}
+.cal-dias button.v{background:#2e9e63}.cal-dias button.r{background:#c0392b}.cal-dias button.a{background:#e0a526;color:var(--abismo)}
+.cal-dias button.sel{outline:3px solid var(--abismo);outline-offset:1px}
+.cal-det{margin-top:14px;background:rgba(248,245,237,.08);border:1px solid rgba(211,231,237,.25);border-radius:12px;padding:12px 14px;font-size:14px;color:var(--espuma)}
+.cal-det b{color:var(--perola)}.cal-det ul{margin:6px 0 0;padding-left:18px}
 @media(max-width:800px){.nums{grid-template-columns:repeat(2,minmax(0,1fr))}.exp{grid-template-columns:1fr}}
 @media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid #e2ddd0}.stack td{display:flow-root;border:0;padding:3px 12px;padding-inline-start:8.5em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-7.5em;font-weight:700;color:#45606a}.stack td:empty{display:none}}
 </style>
@@ -430,6 +444,7 @@ td.n{text-align:right;white-space:nowrap}
   <div class="abas" role="tablist">
     <button role="tab" aria-selected="true" data-aba="a-dev">Devocionais</button>
     <button role="tab" aria-selected="false" data-aba="a-esc">Escritores</button>
+    <button role="tab" aria-selected="false" data-aba="a-cal">Calendário</button>
     <button role="tab" aria-selected="false" data-aba="a-exp">Montar o livro</button>
   </div>
 
@@ -448,6 +463,13 @@ td.n{text-align:right;white-space:nowrap}
   <div id="a-esc" class="hide">
     <div class="filtros"><input id="f-busca-esc" type="search" placeholder="Buscar escritor por nome, CPF ou e-mail"></div>
     <div class="tab-wrap"><table class="stack"><thead><tr><th>Nome</th><th>CPF</th><th>Nascimento</th><th>E-mail</th><th>Endereço</th><th>CEP</th><th>Devocionais</th><th>Cadastro</th><th></th></tr></thead><tbody id="lista-esc"></tbody></table></div>
+  </div>
+
+  <div id="a-cal" class="hide">
+    <p class="cal-resumo" id="cal-resumo"></p>
+    <div class="cal-leg"><span><i class="cv"></i>Já tem devocional</span><span><i class="cr"></i>Falta devocional</span><span><i class="ca"></i>Dia repetido (2 ou mais)</span></div>
+    <div class="cal-meses" id="cal-meses"></div>
+    <div class="cal-det" id="cal-det">Toque em um dia para ver qual devocional está nele.</div>
   </div>
 
   <div id="a-exp" class="hide">
