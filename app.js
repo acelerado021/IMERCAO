@@ -357,11 +357,14 @@ async function atualizaContador(){
       if (contAtual >= 0 && n > contAtual){ const c = $("#cont-card"); c.classList.remove("bump"); void c.offsetWidth; c.classList.add("bump"); }
       contAtual = n;
       $("#cont-bar i").style.width = pct + "%"; $("#cont-bar").setAttribute("aria-valuenow", n);
-      $("#cont-pct").textContent = (pct < 10 && pct > 0 ? pct.toFixed(1).replace(".", ",") : Math.round(pct)) + "%";
-      $("#cont-falta").textContent = Math.max(0, META - n).toLocaleString("pt-BR");
+      const pctReal = n / META * 100, acima = n >= META;
+      $("#cont-pct").textContent = (pctReal < 10 && pctReal > 0 ? pctReal.toFixed(1).replace(".", ",") : Math.round(pctReal)) + "%";
       $("#cs-env").textContent = n.toLocaleString("pt-BR");
-      $("#cs-falta").textContent = Math.max(0, META - n).toLocaleString("pt-BR");
-      if (n >= META) $("#cont-falta").parentElement.textContent = "Meta alcançada! Glória a Deus!";
+      // Sem limite: depois da meta, os envios continuam abertos e o contador segue subindo
+      $("#cont-falta-l").innerHTML = acima ? (n > META ? `<b>${(n - META).toLocaleString("pt-BR")}</b> além da meta` : "Meta alcançada!") : `Faltam <b>${(META - n).toLocaleString("pt-BR")}</b>`;
+      $("#cs-falta").textContent = Math.abs(META - n).toLocaleString("pt-BR");
+      $("#cs-falta-l").textContent = acima ? "além da meta" : "faltam para a meta";
+      $("#cont-frase").textContent = acima ? "Meta alcançada! Glória a Deus! Os envios continuam abertos." : `Juntos, rumo aos ${META.toLocaleString("pt-BR")} devocionais!`;
     }
     $("#cont-vivo").textContent = "Atualizando em tempo real";
   }catch(e){ $("#cont-vivo").textContent = "Não foi possível atualizar agora. Tentando de novo…"; }
