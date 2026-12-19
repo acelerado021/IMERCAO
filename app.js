@@ -399,7 +399,8 @@ const DIM = [31,29,31,30,31,30,31,31,30,31,30,31];
 const paraDia = (d, m) => DIM.slice(0, m - 1).reduce((s, x) => s + x, 0) + d;
 const deDia = n => { let m = 0; while (m < 12 && n > DIM[m]){ n -= DIM[m]; m++; } return [n, m + 1]; };
 const nomeDia = n => { if (!n || n < 1 || n > 366) return ""; const [d, m] = deDia(n); return (d === 1 ? "1º" : d) + " de " + MESES[m - 1]; };
-const optsDia = (sel, max) => '<option value="">Dia</option>' + Array.from({ length: max || 31 }, (_, i) => `<option value="${i + 1}"${i + 1 === sel ? " selected" : ""}>${i + 1}</option>`).join("");
+const optsDia = (sel, max, mes, id) => '<option value="">Dia</option>' + Array.from({ length: max || 31 }, (_, i) => { const oc = mes && i + 1 !== sel && ocupante(paraDia(i + 1, mes), id);
+  return `<option value="${i + 1}"${i + 1 === sel ? " selected" : ""}${oc ? " disabled" : ""}>${i + 1}${oc ? " (ocupado)" : ""}</option>`; }).join("");
 const optsMes = sel => '<option value="">Mês</option>' + MESES.map((m, i) => `<option value="${i + 1}"${i + 1 === sel ? " selected" : ""}>${m[0].toUpperCase() + m.slice(1)}</option>`).join("");
 const ocupante = (n, id) => BASE.dev.find(x => x.ordem === n && x.id !== id);
 function renderDev(){
@@ -417,7 +418,7 @@ function renderDev(){
         <span class="etq ${esc(d.status)}">${esc(ST[d.status] || d.status)}</span></div>
       ${(() => { const [dd, mm] = d.ordem ? deDia(d.ordem) : [0, 0]; const oc = d.ordem && ocupante(d.ordem, d.id);
         return `<div class="dia-livro" data-dia-id="${esc(d.id)}">Dia no livro:
-        <select data-dd aria-label="Dia">${optsDia(dd, mm ? DIM[mm - 1] : 31)}</select>
+        <select data-dd aria-label="Dia">${optsDia(dd, mm ? DIM[mm - 1] : 31, mm, d.id)}</select>
         <select data-mm aria-label="Mês">${optsMes(mm)}</select>
         ${d.ordem ? `<button class="mb" data-ac="semdia" data-id="${esc(d.id)}" type="button">Tirar dia</button>` : ""}
         ${oc ? `<span class="aviso-dia">Atenção: “${esc(oc.titulo)}” também está em ${esc(nomeDia(d.ordem))}.</span>` : ""}</div>`; })()}
@@ -460,13 +461,14 @@ $("#lista-dev").addEventListener("change", async ev => {
   const box = ev.target.closest(".dia-livro"); if (!box) return;
   const dSel = box.querySelector("[data-dd]"), mSel = box.querySelector("[data-mm]");
   const m = +mSel.value, max = m ? DIM[m - 1] : 31;
-  if (ev.target === mSel){ const cur = +dSel.value; dSel.innerHTML = optsDia(cur > max ? 0 : cur, max); }
+  if (ev.target === mSel){ const cur = +dSel.value; dSel.innerHTML = optsDia(cur > max ? 0 : cur, max, m, box.dataset.diaId); }
   const d = +dSel.value; if (!d || !m) return;
   const n = paraDia(d, m), id = box.dataset.diaId, oc = ocupante(n, id);
+  if (oc){ toast(`${nomeDia(n)} já está ocupado por “${oc.titulo}”. Escolha outro dia ou tire o dia daquele devocional primeiro.`); renderDev(); return; }
   try{
     await dados.updDev(id, { ordem: n });
     const x = BASE.dev.find(z => z.id === id); if (x) x.ordem = n;
-    toast(oc ? `Salvo em ${nomeDia(n)}. Atenção: “${oc.titulo}” também está nesse dia.` : `Salvo em ${nomeDia(n)}.`);
+    toast(`Salvo em ${nomeDia(n)}.`);
     renderDev(); renderCal();
   }catch(e){ toast("Não foi possível salvar o dia. Tente de novo."); }
 });
@@ -489,7 +491,7 @@ $("#v-painel").addEventListener("click", async ev => {
     else if (ac === "semdia"){ await dados.updDev(id, { ordem: null }); toast("Dia removido."); }
     else if (ac === "rev"){ await dados.updDev(id, { status: "revisar" }); toast("Marcado para revisar."); }
     else if (ac === "ed" && d){
-      editId = id; $("#e-tit").value = d.titulo || ""; $("#e-ref").value = d.referencia || ""; { const [dd, mm] = d.ordem ? deDia(d.ordem) : [0, 0]; $("#e-dia").innerHTML = optsDia(dd, mm ? DIM[mm - 1] : 31); $("#e-mes").innerHTML = optsMes(mm); }
+      editId = id; $("#e-tit").value = d.titulo || ""; $("#e-ref").value = d.referencia || ""; { const [dd, mm] = d.ordem ? deDia(d.ordem) : [0, 0]; $("#e-dia").innerHTML = optsDia(dd, mm ? DIM[mm - 1] : 31, mm, id); $("#e-mes").innerHTML = optsMes(mm); }
       $("#e-txt").value = d.texto || ""; $("#e-ora").value = d.oracao || ""; $("#e-st").value = d.status || "recebido"; dEd.showModal(); return;
     }
     else if (ac === "del" && d){ confirma("Excluir devocional?", `“${d.titulo}”, de ${nomeDe(d.escritor_id)}, será apagado de vez.`, () => dados.delDev(id)); return; }
@@ -497,11 +499,12 @@ $("#v-painel").addEventListener("click", async ev => {
     carregaPainel();
   }catch(e){ toast("Não foi possível salvar. Tente de novo."); }
 });
-$("#e-mes").addEventListener("change", () => { const m = +$("#e-mes").value, max = m ? DIM[m - 1] : 31, cur = +$("#e-dia").value; $("#e-dia").innerHTML = optsDia(cur > max ? 0 : cur, max); });
+$("#e-mes").addEventListener("change", () => { const m = +$("#e-mes").value, max = m ? DIM[m - 1] : 31, cur = +$("#e-dia").value; $("#e-dia").innerHTML = optsDia(cur > max ? 0 : cur, max, m, editId); });
 $("#salvar-ed").addEventListener("click", async () => {
   const ed = +$("#e-dia").value, em = +$("#e-mes").value;
   if ((ed && !em) || (!ed && em) || (em && ed > DIM[em - 1])){ toast("Escolha um dia e mês válidos, ou deixe os dois em branco."); return; }
-  const o = ed && em ? paraDia(ed, em) : null;
+  const o = ed && em ? paraDia(ed, em) : null, oc = o && ocupante(o, editId);
+  if (oc){ toast(`${nomeDia(o)} já está ocupado por “${oc.titulo}”. Escolha outro dia.`); return; }
   try{
     await dados.updDev(editId, { titulo: $("#e-tit").value.trim(), referencia: $("#e-ref").value.trim(), ordem: o,
       texto: $("#e-txt").value.trim(), oracao: $("#e-ora").value.trim(), status: $("#e-st").value });
